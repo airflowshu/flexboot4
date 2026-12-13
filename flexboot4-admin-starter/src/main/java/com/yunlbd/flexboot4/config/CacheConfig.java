@@ -5,11 +5,11 @@ import com.yunlbd.flexboot4.cache.TableVersionProvider;
 import com.yunlbd.flexboot4.cache.TableVersions;
 import com.yunlbd.flexboot4.cache.VersionedQueryKeyGenerator;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
@@ -20,7 +20,16 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import java.time.Duration;
 
-@Configuration
+@AutoConfiguration(
+        afterName = {
+                "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration",
+                "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration"
+        },
+        beforeName = {
+                "org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration",
+                "org.springframework.boot.autoconfigure.cache.CacheAutoConfiguration"
+        }
+)
 @EnableCaching
 @EnableAspectJAutoProxy(exposeProxy = true)
 public class CacheConfig {

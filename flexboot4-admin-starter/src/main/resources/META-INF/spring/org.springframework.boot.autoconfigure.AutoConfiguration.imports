@@ -1,1 +1,2 @@
 com.yunlbd.flexboot4.autoconfigure.FlexBoot4AdminAutoConfiguration
+com.yunlbd.flexboot4.config.CacheConfig

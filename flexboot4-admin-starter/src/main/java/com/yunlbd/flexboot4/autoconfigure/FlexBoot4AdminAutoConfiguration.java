@@ -1,7 +1,6 @@
 package com.yunlbd.flexboot4.autoconfigure;
 
 import com.yunlbd.flexboot4.common.GlobalExceptionHandler;
-import com.yunlbd.flexboot4.config.CacheConfig;
 import com.yunlbd.flexboot4.config.DictConfiguration;
 import com.yunlbd.flexboot4.config.DistributedLockConfig;
 import com.yunlbd.flexboot4.config.FileStorageConfig;
@@ -28,7 +27,6 @@ import org.springframework.context.annotation.Import;
 
 @AutoConfiguration
 @Import({
-        CacheConfig.class,
         DictConfiguration.class,
         DistributedLockConfig.class,
         FileStorageConfig.class,
