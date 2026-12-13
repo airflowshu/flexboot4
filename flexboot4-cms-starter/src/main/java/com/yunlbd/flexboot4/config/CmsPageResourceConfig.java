@@ -1,6 +1,8 @@
 package com.yunlbd.flexboot4.config;
 
+import com.yunlbd.flexboot4.security.SecurityIgnoreUrlsCustomizer;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -13,6 +15,11 @@ import java.nio.file.Path;
 public class CmsPageResourceConfig implements WebMvcConfigurer {
 
     private final CmsRenderProperties cmsRenderProperties;
+
+    @Bean
+    public SecurityIgnoreUrlsCustomizer cmsPageIgnoreUrlsCustomizer() {
+        return urls -> urls.add(normalizePrefix(cmsRenderProperties.getUrlPrefix()) + "/**");
+    }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {

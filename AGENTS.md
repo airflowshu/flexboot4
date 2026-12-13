@@ -2,109 +2,54 @@
 
 This document provides essential information for AI agents working in the FlexBoot4 repository. It outlines the build system, architecture, and coding standards required to maintain consistency across the project.
 
-## 🛠 Build and Test Commands
+## Build and Test Commands
 
-FlexBoot4 is a multi-module Gradle project (Java 25). Always run commands from the project root using the Gradle wrapper.
+FlexBoot4 is a multi-module Gradle project (Java 25, Spring Boot 4.2.0). Always run commands from the project root using the Gradle wrapper.
 
 ### Project-wide Commands
 - **Build all modules**: `./gradlew build`
 - **Clean and rebuild**: `./gradlew clean build`
 - **Run all tests**: `./gradlew test`
-- **Check dependencies**: `./gradlew dependencies`
-
-### Module-specific Commands
-- **Admin Server**: `./gradlew :flexboot4-admin:bootRun`
-- **AI Gateway**: `./gradlew :flexboot4-ai:bootRun`
-- **Knowledge Base**: `./gradlew :flexboot4-kb:build`
-- **Bootstrap (All-in-one)**: `./gradlew :flexboot4-bootstrap:bootRun`
+- **Publish Starters to Maven Local**: `./gradlew publishToMavenLocal`
+- **Run Bootstrap (All-in-one local dev)**: `SPRING_PROFILES_ACTIVE=local ./gradlew :flexboot4-bootstrap:bootRun --args='--spring.profiles.active=local'`
 
 ### Targeted Testing
-- **Single module tests**: `./gradlew :flexboot4-admin:test`
-- **Single test class**: `./gradlew :flexboot4-admin:test --tests "com.yunlbd.flexboot4.Flexboot4ApplicationTests"`
-- **Single test method**: `./gradlew :flexboot4-admin:test --tests "com.yunlbd.flexboot4.util.IpUtilsTest.testIpV4"`
+- **Single module tests**: `./gradlew :flexboot4-admin-starter:test`
+- **Single test class**: `./gradlew :flexboot4-admin-starter:test --tests "com.yunlbd.flexboot4.architecture.StarterArchitectureRulesTest"`
 
-## 🏗 Architecture & Module structure
+## Architecture & Module Structure
 
-- **flexboot4-core**: Foundation module. Contains `BaseEntity`, `ApiResult`, `SearchDto`, and shared utilities. No Spring Boot dependencies if possible.
-- **flexboot4-admin**: Management backend (Spring MVC). Handles RBAC, system config, and audit logs.
-- **flexboot4-ai**: AI High-performance gateway (Spring WebFlux). Uses R2DBC and reactive patterns.
-- **flexboot4-kb**: Knowledge Base extension. Handles file parsing (PDF/Word) and vectorization pipelines.
-- **flexboot4-bootstrap**: Assembly module used for starting the integrated application.
+- **flexboot4-bom**: Gradle `java-platform` BOM pinning all `flexboot4-*` artifact versions (`1.0.1-SNAPSHOT`).
+- **flexboot4-core**: Pure Java foundation library (`ApiResult`, `BusinessException`, `SearchDto`, `FileStorage` contracts, utilities). No Spring Boot dependencies.
+- **flexboot4-admin-kernel**: Shared starter base (`BaseEntity`, `BaseCrudController`, `EntityCrudController`, `BaseServiceImpl`, `CacheableBaseServiceImpl`, `CrudFieldPolicy`, `DefaultQueryWrapperBuilder`, extension hooks `SecurityIgnoreUrlsCustomizer` & `DynamicTableNameResolver`).
+- **flexboot4-admin-starter**: Management backend starter (RBAC, Spring Security + JWT, Flyway module discovery, local/optional MinIO storage, system config, dict, oper logs, monitor).
+- **flexboot4-cms-starter**: CMS content, template, and static publishing starter.
+- **flexboot4-media-starter**: ZLMediaKit / GB28181 media starter.
+- **flexboot4-sms4j-starter**: Multi-channel SMS starter powered by sms4j.
+- **flexboot4-bootstrap**: Internal assembly application for local integration testing (not published).
 
 ### Layering Conventions
-- **Controller**: Extends `BaseController<S, T, String>`. Override `getEntityClass()`.
-- **Service**: 
-    - Interface `${Entity}Service` extends `IExtendedService<T>`.
-    - Implementation `${Entity}ServiceImpl` extends `BaseServiceImpl<M, T>` and implements the service interface.
+- **Controller**:
+  - High-risk resources (`SysUser`, `SysRole`, `SysMenu`, `SysConfig`, `SysFile`) MUST extend `BaseCrudController<S, E, String, CreateReq, UpdateReq, ListVO, DetailVO>` with explicit MapStruct `CrudMapper`, `CrudFieldPolicy`, and `ExportRow`.
+  - Low-risk simple tables may extend `EntityCrudController<S, E, String, CreateReq, UpdateReq, ListVO, DetailVO>`.
+  - Override `permissionPrefix()` when the permission prefix differs from the entity simple name.
+  - Never expose Entity directly in Controller requests or responses.
+- **Service**:
+  - Interface `${Entity}Service` extends `IExtendedService<T>`.
+  - Default implementation `${Entity}ServiceImpl` extends `BaseServiceImpl<M, T>` (**non-cached** by default — safe for high-write/transactional business tables).
+  - For read-heavy configuration/metadata tables, extend `CacheableBaseServiceImpl<M, T>` and declare `@CacheConfig(cacheNames = "...")`.
 - **Mapper**: Interface `${Entity}Mapper` extends `BaseMapper<T>` with `@Mapper`.
-- **Entity**: Extends `BaseEntity`. Use MyBatis-Flex annotations.
-- **DTO**: Use records for simple data carriers where possible, or Lombok-annotated classes for complex objects.
+- **Entity**: Extends `BaseEntity`. Use MyBatis-Flex annotations (`@Table`, `@Column`, `@Id`, `@Relation*`).
+- **Exceptions**: Throw `BusinessException` for business rule errors; validation errors (`@Valid`) are automatically formatted by `GlobalExceptionHandler`.
 
-## 🎨 Code Style Guidelines
+## Code Style Guidelines
 
-### Language & Tooling
-- **Java 25**: Use modern features like `record`, `sealed classes`, `pattern matching`, and `ScopedValue`.
-- **Lombok**: Essential. Use `@Data`, `@SuperBuilder`, `@RequiredArgsConstructor`. Avoid manual getter/setter/constructor creation.
-- **Constructors**: Prefer constructor-based dependency injection via `@RequiredArgsConstructor`. NEVER use `@Autowired` on fields.
-
-### Naming Conventions
-- **Classes**: PascalCase. Impl classes must end in `Impl`.
-- **Methods**: camelCase. Use descriptive names like `findActiveUsersByDeptId`.
-- **Variables**: camelCase. Avoid single-letter variables except in lambdas.
-- **Tables**: snake_case (e.g., `sys_user_role`).
-- **Columns**: snake_case (e.g., `create_time`).
-
-### Imports
-1. `java.*` / `javax.*` / `jakarta.*`
-2. Third-party libraries (`org.*`, `com.*`, etc.)
-3. Internal project packages (`com.yunlbd.flexboot4.*`)
-
-Avoid wildcard imports (`import java.util.*`) unless more than 10 classes from the same package are used.
-
-## 💾 Persistence (MyBatis-Flex)
-
-### Entity Mapping
-Use `@Table`, `@Column`, and `@Id`. For relations, use:
-- `@RelationManyToOne`: For foreign key relations.
-- `@RelationManyToMany`: For join table relations.
-- `@RelationOneToMany`: For collections.
-
-### Type-Safe Queries
-Always use the generated `TableDef` classes (e.g., `USER_TABLE`) for building queries.
-```java
-QueryWrapper query = QueryWrapper.create()
-    .select(USER.ALL_COLUMNS)
-    .where(USER.ID.eq(id));
-```
-
-### Universal Search
-The project uses `SearchDto` for dynamic filtering. Use `DefaultQueryWrapperBuilder` to convert these DTOs into MyBatis-Flex wrappers.
-
-## 🛡 Security & Error Handling
-
-### Security
-- Use `SecurityUtils` to get current user info.
-- Authenticated via JWT. Tokens are processed in `JwtAuthenticationFilter`.
-- Permission checks via `@RequirePermission`.
-
-### Exceptions
-- Throw specialized exceptions where appropriate.
-- Handled globally by `GlobalExceptionHandler`.
-- Response format is ALWAYS `ApiResult<T>`.
-
-## 🤖 AI & Reactive Programming (WebFlux)
-In `flexboot4-ai`, strictly follow reactive principles:
-- No blocking calls (e.g., `Thread.sleep`, `InputStream.read`).
-- Use `WebClient` for external calls.
-- Prefer `Flux` and `Mono` over `List` or direct objects.
-- Use `r2dbc-postgresql` for database operations.
-
-## 📝 Logging & Auditing
-- **AOP Logging**: Use `@OperLog` on controller methods.
-- **Table Partitioning**: Operation logs are partitioned by quarter (`sys_oper_log_2026_q1`). Use `LogTableUtils` for dynamic table resolution.
-- **Terminal Info**: `UserAgentService` automatically parses terminal info for logging.
-
-## ⚙️ Versions & Dependencies
-- All versions are managed in `gradle/libs.versions.toml`.
-- Do not hardcode versions in sub-module `build.gradle.kts`.
-- Use `libs.[dependencyName]` reference.
+- **Java 25**: Use `record`, `sealed`, pattern matching, and modern standard library APIs.
+- **Lombok**: Use `@Data`, `@SuperBuilder`, `@RequiredArgsConstructor`.
+- **Dependency Injection**: ALWAYS use constructor injection. **NEVER use `@Autowired` anywhere in production code** (enforced by `StarterArchitectureRulesTest`).
+- **No Concrete Impl Injection**: Depend on service interfaces, never inject `*Impl` types.
+- **Security**:
+  - Built-in public routes live in `IgnoreUrlsConfig.DEFAULT_URLS`; business apps append public routes via `security.ignore.urls` or `SecurityIgnoreUrlsCustomizer` without overwriting defaults.
+  - Default-deny prefixes are configured via `security.ignore.default-deny-prefixes` (default `/api/admin/`).
+  - Every custom `/api/admin/**` controller method MUST declare `@RequirePermission("...")` or `@RequirePermission(skip = true)`.
+- **Versions**: Manage third-party dependency versions in `gradle/libs.versions.toml` — never hardcode versions in submodule `build.gradle.kts`.

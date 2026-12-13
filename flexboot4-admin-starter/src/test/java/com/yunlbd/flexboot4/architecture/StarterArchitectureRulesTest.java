@@ -20,7 +20,6 @@ class StarterArchitectureRulesTest {
     private static final List<String> PRODUCTION_SOURCE_DIRS = List.of(
             "flexboot4-admin-kernel/src/main/java",
             "flexboot4-admin-starter/src/main/java",
-            "flexboot4-kb-starter/src/main/java",
             "flexboot4-media-starter/src/main/java",
             "flexboot4-sms4j-starter/src/main/java",
             "flexboot4-cms-starter/src/main/java"
@@ -28,14 +27,12 @@ class StarterArchitectureRulesTest {
     private static final List<String> STARTER_BUILD_FILES = List.of(
             "flexboot4-admin-kernel/build.gradle.kts",
             "flexboot4-admin-starter/build.gradle.kts",
-            "flexboot4-kb-starter/build.gradle.kts",
             "flexboot4-media-starter/build.gradle.kts",
             "flexboot4-sms4j-starter/build.gradle.kts",
             "flexboot4-cms-starter/build.gradle.kts"
     );
     private static final Map<String, List<String>> FORBIDDEN_MODULE_DEPENDENCIES = Map.of(
             "flexboot4-admin-kernel/build.gradle.kts", List.of("project(\":flexboot4-admin-starter\")"),
-            "flexboot4-kb-starter/build.gradle.kts", List.of("project(\":flexboot4-admin-starter\")"),
             "flexboot4-media-starter/build.gradle.kts", List.of("project(\":flexboot4-admin-starter\")"),
             "flexboot4-sms4j-starter/build.gradle.kts", List.of("project(\":flexboot4-admin-starter\")"),
             "flexboot4-cms-starter/build.gradle.kts", List.of("project(\":flexboot4-admin-starter\")")
@@ -125,7 +122,7 @@ class StarterArchitectureRulesTest {
     @Test
     void highRiskModulesDoNotUseIdentityCrudMapper() throws IOException {
         List<String> highRiskResources = List.of(
-                "SysUser", "SysRole", "SysMenu", "SysConfig", "AiApiKey", "SysFile"
+                "SysUser", "SysRole", "SysMenu", "SysConfig", "SysFile"
         );
         List<String> violations = javaFiles().stream()
                 .filter(file -> {
@@ -289,7 +286,8 @@ class StarterArchitectureRulesTest {
         if (!line.startsWith("import com.yunlbd.flexboot4.") || !line.contains(".impl.")) {
             return false;
         }
-        if (line.contains("com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl")) {
+        if (line.contains("com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl")
+                || line.contains("com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl")) {
             return false;
         }
         String currentModule = path.substring(0, path.indexOf('/'));

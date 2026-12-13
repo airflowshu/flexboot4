@@ -39,7 +39,7 @@ public class Codegen {
 
         //设置表前缀和只生成哪些表
         // globalConfig.setTablePrefix("sys_");
-        globalConfig.setGenerateTable("ai_api_key");
+        globalConfig.setGenerateTable("sys_config");
         // globalConfig.setGenerateTable("sys_dict_item", "sys_dict_type");
 
         //设置项目的JDK版本，项目的JDK为14及以上时建议设置该项，小于14则可以不设置

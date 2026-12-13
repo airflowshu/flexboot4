@@ -24,7 +24,7 @@ import com.yunlbd.flexboot4.service.media.MediaGatewayRuntimeManager;
 import com.yunlbd.flexboot4.service.media.MediaGatewayService;
 import com.yunlbd.flexboot4.service.media.MediaServerService;
 import com.yunlbd.flexboot4.service.media.MediaStreamSessionService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -36,7 +36,7 @@ import java.util.UUID;
 
 @Service
 @CacheConfig(cacheNames = "mediaChannel")
-public class MediaChannelServiceImpl extends BaseServiceImpl<MediaChannelMapper, MediaChannel> implements MediaChannelService {
+public class MediaChannelServiceImpl extends CacheableBaseServiceImpl<MediaChannelMapper, MediaChannel> implements MediaChannelService {
 
     private final MediaProperties mediaProperties;
     private final MediaDeviceService mediaDeviceService;

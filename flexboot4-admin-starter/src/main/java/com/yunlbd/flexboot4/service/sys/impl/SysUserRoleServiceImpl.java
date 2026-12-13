@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 @Service
 @CacheConfig(cacheNames = "sysUserRole")
-public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleMapper, SysUserRole> implements SysUserRoleService {
+public class SysUserRoleServiceImpl extends CacheableBaseServiceImpl<SysUserRoleMapper, SysUserRole> implements SysUserRoleService {
 
     //如果是中间表，需要声明其关联影响的每张表，否则缓存将不会被清除
     @Override

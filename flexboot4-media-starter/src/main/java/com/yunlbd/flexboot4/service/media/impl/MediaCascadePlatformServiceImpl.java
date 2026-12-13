@@ -11,7 +11,7 @@ import com.yunlbd.flexboot4.service.media.MediaCascadeBindingService;
 import com.yunlbd.flexboot4.service.media.MediaCascadePlatformService;
 import com.yunlbd.flexboot4.service.media.MediaChannelService;
 import com.yunlbd.flexboot4.service.media.MediaGatewayRuntimeManager;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ import java.util.List;
 
 @Service
 @CacheConfig(cacheNames = "mediaCascadePlatform")
-public class MediaCascadePlatformServiceImpl extends BaseServiceImpl<MediaCascadePlatformMapper, MediaCascadePlatform> implements MediaCascadePlatformService {
+public class MediaCascadePlatformServiceImpl extends CacheableBaseServiceImpl<MediaCascadePlatformMapper, MediaCascadePlatform> implements MediaCascadePlatformService {
 
     private final MediaChannelService mediaChannelService;
     private final MediaCascadeBindingService mediaCascadeBindingService;

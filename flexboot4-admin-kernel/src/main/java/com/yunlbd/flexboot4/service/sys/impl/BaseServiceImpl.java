@@ -5,7 +5,7 @@ import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.relation.RelationManager;
-import com.mybatisflex.spring.service.impl.CacheableServiceImpl;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.yunlbd.flexboot4.cache.TableVersions;
 import com.yunlbd.flexboot4.dto.SearchDto;
 import com.yunlbd.flexboot4.entity.sys.BaseEntity;
@@ -14,8 +14,6 @@ import com.yunlbd.flexboot4.query.SearchDtoUtils;
 import com.yunlbd.flexboot4.service.sys.IExtendedService;
 import org.jspecify.annotations.NonNull;
 import org.springframework.aop.framework.AopContext;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.ResolvableType;
 
 import java.io.Serializable;
@@ -24,15 +22,14 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 通用业务层实现基类，封装了带缓存的CRUD操作
+ * 通用业务层实现基类（默认不启用 Redis 缓存，适合大多数高频写或强一致业务表）。
  * <p>
- * 注意：需要在子类上使用 @CacheConfig(cacheNames = "xxx") 指定缓存名称。
- * 父类方法使用了 cacheResolver = "dynamicCacheResolver" 来动态获取子类配置的缓存名称。
+ * 如需开启基于表版本号的自动查询缓存（适合字典、菜单、配置等读多写少表），
+ * 请继承 {@link CacheableBaseServiceImpl} 并在子类声明 {@code @CacheConfig(cacheNames = "xxx")}。
  */
-public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> extends CacheableServiceImpl<M, T> implements IExtendedService<T> {
+public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> extends ServiceImpl<M, T> implements IExtendedService<T> {
 
     @Override
-    @CacheEvict(allEntries = true, cacheResolver = "dynamicCacheResolver")
     public boolean save(@NonNull T entity) {
         boolean ok = super.save(entity);
         if (ok) {
@@ -42,7 +39,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @CacheEvict(allEntries = true, cacheResolver = "dynamicCacheResolver")
     public boolean saveBatch(@NonNull Collection<T> entities) {
         boolean ok = super.saveBatch(entities);
         if (ok) {
@@ -53,7 +49,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @CacheEvict(allEntries = true, cacheResolver = "dynamicCacheResolver")
     public boolean saveOrUpdate(@NonNull T entity) {
         boolean ok = super.saveOrUpdate(entity);
         if (ok) {
@@ -63,7 +58,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @CacheEvict(allEntries = true, cacheResolver = "dynamicCacheResolver")
     public boolean remove(@NonNull QueryWrapper query) {
         boolean ok = super.remove(query);
         if (ok) {
@@ -73,7 +67,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @CacheEvict(key = "#id", cacheResolver = "dynamicCacheResolver")
     public boolean removeById(@NonNull Serializable id) {
         boolean ok = super.removeById(id);
         if (ok) {
@@ -83,7 +76,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @CacheEvict(allEntries = true, cacheResolver = "dynamicCacheResolver")
     public boolean removeByIds(Collection<? extends Serializable> ids) {
         boolean ok = super.removeByIds(ids);
         if (ok) {
@@ -93,7 +85,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @CacheEvict(allEntries = true, cacheResolver = "dynamicCacheResolver")
     public boolean update(@NonNull T entity, @NonNull QueryWrapper query) {
         boolean ok = super.update(entity, query);
         if (ok) {
@@ -103,7 +94,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @CacheEvict(key = "#entity.id", cacheResolver = "dynamicCacheResolver")
     public boolean updateById(@NonNull T entity) {
         boolean ok = super.updateById(entity);
         if (ok) {
@@ -113,7 +103,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @CacheEvict(key = "#entity.id", cacheResolver = "dynamicCacheResolver")
     public boolean updateById(@NonNull T entity, boolean ignoreNulls) {
         boolean ok = super.updateById(entity, ignoreNulls);
         if (ok) {
@@ -123,7 +112,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @CacheEvict(allEntries = true, cacheResolver = "dynamicCacheResolver")
     public boolean updateBatch(Collection<T> entities, int batchSize) {
         boolean ok = super.updateBatch(entities, batchSize);
         if (ok) {
@@ -134,7 +122,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
     public T getById(Serializable id) {
         T entity = super.getById(id);
         if (entity != null) {
@@ -144,7 +131,6 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
     public T getOne(QueryWrapper query) {
         T one = super.getOne(query);
         if (one != null) {
@@ -156,7 +142,7 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     /**
      * 带关系查询的分页查询方法
      */
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
+    @Override
     public Page<T> pageWithRelations(SearchDto searchDto) {
         SearchDto normalized = searchDto == null ? new SearchDto() : searchDto;
         Class<?> entityClass = resolveEntityClass();
@@ -171,13 +157,25 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     /**
-     * 带关系查询的列表查询方法
+     * 带关系查询的列表查询方法（默认受 {@link #defaultMaxListSize()} 上限保护，防止大表无界查询 OOM）
      */
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
+    @Override
     public List<T> listWithRelations(SearchDto searchDto) {
+        return listWithRelations(searchDto, defaultMaxListSize());
+    }
+
+    protected int defaultMaxListSize() {
+        return 2000;
+    }
+
+    @Override
+    public List<T> listWithRelations(SearchDto searchDto, int maxSize) {
         SearchDto normalized = searchDto == null ? new SearchDto() : searchDto;
         Class<?> entityClass = resolveEntityClass();
         QueryWrapper queryWrapper = DefaultQueryWrapperBuilder.get().build(normalized, entityClass);
+        if (maxSize > 0) {
+            queryWrapper.limit(maxSize);
+        }
         List<T> result = super.list(queryWrapper);
         if (SearchDtoUtils.hasQualifiedPaths(normalized)) {
             RelationManager.queryRelations(getMapper(), result);
@@ -187,47 +185,10 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
     }
 
     @Override
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
-    public <R> R getOneAs(QueryWrapper query, Class<R> asType) {
-        return super.getOneAs(query, asType);
-    }
-
-    @Override
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
-    public List<T> list(QueryWrapper query) {
-        return super.list(query);
-    }
-
-    @Override
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
-    public <R> List<R> listAs(QueryWrapper query, Class<R> asType) {
-        return super.listAs(query, asType);
-    }
-
-    @Override
     @Deprecated
     public List<T> listByIds(Collection<? extends Serializable> ids) {
         return super.listByIds(ids);
     }
-
-    @Override
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
-    public long count(QueryWrapper query) {
-        return super.count(query);
-    }
-
-    @Override
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
-    public Page<T> page(Page<T> page, QueryWrapper query) {
-        return super.page(page, query);
-    }
-
-    @Override
-    @Cacheable(keyGenerator = "versionedQueryKeyGenerator", cacheResolver = "dynamicCacheResolver")
-    public <R> Page<R> pageAs(Page<R> page, QueryWrapper query, Class<R> asType) {
-        return super.pageAs(page, query, asType);
-    }
-
 
     protected Collection<String> extraInvalidateTables() {
         return Collections.emptyList();
@@ -254,7 +215,7 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
         }
     }
 
-    private void bumpVersionsOnWrite(Class<?> entityClass) {
+    protected void bumpVersionsOnWrite(Class<?> entityClass) {
         String base = tableName(entityClass);
         if (base != null && !base.isBlank()) {
             TableVersions.bumpVersion(base);
@@ -266,7 +227,7 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
         }
     }
 
-    private static Class<?> firstEntityClass(Collection<?> entities) {
+    protected static Class<?> firstEntityClass(Collection<?> entities) {
         if (entities == null || entities.isEmpty()) {
             return null;
         }
@@ -274,7 +235,7 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T extends BaseEntity> exte
         return first != null ? first.getClass() : null;
     }
 
-    private Class<?> resolveEntityClass() {
+    protected Class<?> resolveEntityClass() {
         try {
             return ResolvableType.forClass(getClass()).as(BaseServiceImpl.class).getGeneric(1).resolve();
         } catch (Throwable ignored) {

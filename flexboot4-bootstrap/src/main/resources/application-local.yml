@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/flexboot4}
+    username: ${DB_USERNAME:flexboot4}
+    password: ${DB_PASSWORD:flexboot4}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+
+minio:
+  endpoint: ""
+
+flexboot4:
+  file-storage:
+    type: ${FLEXBOOT4_FILE_STORAGE_TYPE:local}
+
+media:
+  enabled: ${MEDIA_ENABLED:true}
+  runtime-check-enabled: ${MEDIA_RUNTIME_CHECK_ENABLED:false}

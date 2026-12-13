@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 
 @Service
 @CacheConfig(cacheNames = "sysRoleMenu")
-public class SysRoleMenuServiceImpl extends BaseServiceImpl<SysRoleMenuMapper, SysRoleMenu> implements SysRoleMenuService {
+public class SysRoleMenuServiceImpl extends CacheableBaseServiceImpl<SysRoleMenuMapper, SysRoleMenu> implements SysRoleMenuService {
 
     //如果是中间表，需要声明其关联影响的每张表，否则缓存将不会被清除
     @Override

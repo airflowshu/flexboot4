@@ -1,6 +1,6 @@
 # FlexBoot4
 
-FlexBoot4 是一个基于 Spring Boot 4、Java 25、MyBatis-Flex 和 PostgreSQL 的模块化后台与 AI 能力聚合工程。当前工程采用 Starter 化设计：通用底座、Admin/RBAC、CMS、Media、SMS、KB 与 AI Gateway 按模块拆分，业务应用可以按需组合。
+FlexBoot4 是一个基于 Spring Boot 4、Java 25、MyBatis-Flex 和 PostgreSQL 的模块化后台工程。当前工程采用 Starter 化设计：通用底座、Admin/RBAC、CMS、Media、SMS 按模块拆分，业务应用可以按需组合。
 
 本仓库仍处于开发演进阶段，当前后端 CRUD、权限与前端 vben 对接已经切换到新的设计范式：
 
@@ -17,7 +17,7 @@ FlexBoot4 是一个基于 Spring Boot 4、Java 25、MyBatis-Flex 和 PostgreSQL 
 | 文档 | 说明 |
 | --- | --- |
 | [开发者指南](docs/guide.md) | 当前框架范式、CRUD、权限、vben 菜单路由、Excel 与测试约束 |
-| [模块文档索引](docs/modules.md) | Admin、CMS、Media、SMS、KB、AI 等业务模块入口 |
+| [模块文档索引](docs/modules.md) | Admin、CMS、Media、SMS 等业务模块入口 |
 | [Starter 架构](docs/STARTER_ARCHITECTURE.md) | 模块依赖边界与外部项目集成方式 |
 | [CRUD 生成契约](docs/crud_module_generator_contract.md) | 后续沉淀为低代码生成器或 Codex Skill 的模板契约 |
 | [权限设计](docs/backend_permission_control_design.md) | 当前 RBAC、权限码推导、默认拒绝策略 |
@@ -34,8 +34,6 @@ flexboot4
 ├── flexboot4-cms-starter       # CMS 内容管理与静态发布
 ├── flexboot4-media-starter     # Media/ZLMediaKit/GB28181/分屏/级联
 ├── flexboot4-sms4j-starter     # 短信厂商配置与 sms4j 动态刷新
-├── flexboot4-kb-starter        # 知识库与 RAG 扩展能力
-├── flexboot4-ai                # AI Gateway，独立 WebFlux 服务
 ├── flexboot4-bootstrap         # 内部开发聚合应用
 └── docs                        # 开发文档与模块入口
 ```
@@ -92,7 +90,6 @@ dependencies {
     // implementation("com.yunlbd:flexboot4-cms-starter")
     // implementation("com.yunlbd:flexboot4-media-starter")
     // implementation("com.yunlbd:flexboot4-sms4j-starter")
-    // implementation("com.yunlbd:flexboot4-kb-starter")
 }
 ```
 

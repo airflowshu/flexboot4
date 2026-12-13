@@ -4,7 +4,7 @@ import com.mybatisflex.core.query.QueryWrapper;
 import com.yunlbd.flexboot4.entity.media.MediaScreenSlot;
 import com.yunlbd.flexboot4.mapper.MediaScreenSlotMapper;
 import com.yunlbd.flexboot4.service.media.MediaScreenSlotService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.stereotype.Service;
@@ -14,7 +14,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @CacheConfig(cacheNames = "mediaScreenSlot")
-public class MediaScreenSlotServiceImpl extends BaseServiceImpl<MediaScreenSlotMapper, MediaScreenSlot> implements MediaScreenSlotService {
+public class MediaScreenSlotServiceImpl extends CacheableBaseServiceImpl<MediaScreenSlotMapper, MediaScreenSlot> implements MediaScreenSlotService {
 
     @Override
     public List<MediaScreenSlot> listByScreenId(String screenId) {

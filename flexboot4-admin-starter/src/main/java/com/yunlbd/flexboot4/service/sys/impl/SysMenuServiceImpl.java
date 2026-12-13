@@ -26,7 +26,7 @@ import static com.yunlbd.flexboot4.common.constant.SysConstant.SYS_SUPER_USER_ID
 
 @Service
 @CacheConfig(cacheNames = "sysMenu")
-public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper, SysMenu> implements SysMenuService {
+public class SysMenuServiceImpl extends CacheableBaseServiceImpl<SysMenuMapper, SysMenu> implements SysMenuService {
 
     private static final Set<String> ROUTE_TYPES = Set.of("catalog", "menu", "embedded", "link");
 

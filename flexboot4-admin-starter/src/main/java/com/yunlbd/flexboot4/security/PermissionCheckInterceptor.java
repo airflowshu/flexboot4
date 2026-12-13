@@ -1,5 +1,6 @@
 package com.yunlbd.flexboot4.security;
 
+import com.yunlbd.flexboot4.common.ApiResult;
 import com.yunlbd.flexboot4.common.annotation.RequirePermission;
 import com.yunlbd.flexboot4.config.IgnoreUrlsConfig;
 import com.yunlbd.flexboot4.controller.sys.BaseCrudController;
@@ -9,25 +10,32 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 
 /**
  * Permission interceptor.
- *
+ * <p>
  * Rule:
- * 1. If method has @RequirePermission, obey it.
- * 2. If method is inherited from BaseCrudController, auto-resolve permission code.
- * 3. For /api/admin/**, methods without annotation are denied by default.
+ * 1. If URI matches effective ignore URLs, allow.
+ * 2. If method has {@code @RequirePermission}, obey it.
+ * 3. If method is inherited from {@code BaseCrudController}, auto-resolve permission code
+ *    using {@link BaseCrudController#permissionPrefix()} or entity simple name.
+ * 4. For any URI under configured default-deny prefixes (default {@code /api/admin/}),
+ *    methods without annotation are denied by default.
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class PermissionCheckInterceptor implements HandlerInterceptor {
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final IgnoreUrlsConfig ignoreUrlsConfig;
     private final MetricsRecorder metricsRecorder;
@@ -40,7 +48,7 @@ public class PermissionCheckInterceptor implements HandlerInterceptor {
         }
 
         String uri = request.getRequestURI();
-        for (String pattern : ignoreUrlsConfig.getUrls()) {
+        for (String pattern : ignoreUrlsConfig.getEffectiveUrls()) {
             if (pathMatcher.match(pattern, uri)) {
                 return true;
             }
@@ -49,8 +57,7 @@ public class PermissionCheckInterceptor implements HandlerInterceptor {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         if (loginUser == null) {
             metricsRecorder.increment("flexboot4.auth.anonymous_denied", Map.of("uri", uri));
-            response.setStatus(401);
-            return false;
+            return writeError(response, HttpStatus.UNAUTHORIZED, "未认证或令牌无效/过期", "anonymous_denied");
         }
 
         if (loginUser.isSuperAdmin()) {
@@ -74,15 +81,28 @@ public class PermissionCheckInterceptor implements HandlerInterceptor {
                 return checkPermission(loginUser, requiredPermission, request, response);
             }
         }
-        if (uri.startsWith("/api/admin/")) {
+
+        if (isDefaultDenyUri(uri)) {
             metricsRecorder.increment("flexboot4.permission.denied", Map.of(
                     "uri", uri,
                     "reason", "missing_annotation"
             ));
-            return writeForbidden(response, "Missing permission annotation");
+            return writeError(response, HttpStatus.FORBIDDEN, "权限不足，禁止访问", "missing_annotation");
         }
 
         return true;
+    }
+
+    private boolean isDefaultDenyUri(String uri) {
+        if (uri == null) {
+            return false;
+        }
+        for (String prefix : ignoreUrlsConfig.getEffectiveDefaultDenyPrefixes()) {
+            if (uri.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean checkPermission(LoginUser loginUser,
@@ -99,50 +119,61 @@ public class PermissionCheckInterceptor implements HandlerInterceptor {
                     "permission", requiredPermission,
                     "reason", "missing_permission"
             ));
-            return writeForbidden(response, "Permission denied");
+            return writeError(response, HttpStatus.FORBIDDEN, "权限不足，禁止访问", "missing_permission");
         }
         return true;
     }
 
-    private boolean writeForbidden(HttpServletResponse response, String reason) {
-        response.setStatus(403);
+    private boolean writeError(HttpServletResponse response, HttpStatus status, String message, String reason) {
+        response.setStatus(status.value());
         response.setContentType("application/json;charset=UTF-8");
         try {
-            response.getWriter().write("{\"code\":403,\"msg\":\"权限不足，禁止访问\"}");
+            ApiResult<String> body = ApiResult.error(status.value(), message);
+            response.getWriter().write(OBJECT_MAPPER.writeValueAsString(body));
         } catch (Exception e) {
-            log.error("Failed to write forbidden response, reason={}", reason, e);
+            log.error("Failed to write {} response, reason={}", status.value(), reason, e);
         }
         return false;
     }
 
     /**
      * Build permission from BaseCrudController method name.
-     * Format: {entity}:{operation}
+     * Format: {prefix}:{operation}
      */
     private String buildPermissionFromRequest(HandlerMethod handlerMethod, BaseCrudController<?, ?, ?, ?, ?, ?, ?> controller) {
         String method = handlerMethod.getMethod().getName();
-        String entityName = getEntityName(controller);
+        String prefix = resolvePermissionPrefix(controller);
 
         return switch (method) {
-            case "create" -> entityName + ":add";
-            case "update" -> entityName + ":edit";
-            case "remove", "removeBatch" -> entityName + ":delete";
-            case "get", "page", "list" -> entityName + ":list";
-            case "exportGet", "exportPost" -> entityName + ":export";
-            case "importExcel" -> entityName + ":import";
+            case "create" -> prefix + ":add";
+            case "update" -> prefix + ":edit";
+            case "remove", "removeBatch" -> prefix + ":delete";
+            case "get", "page", "list" -> prefix + ":list";
+            case "exportGet", "exportPost" -> prefix + ":export";
+            case "importExcel" -> prefix + ":import";
             default -> null;
         };
     }
 
-    private String getEntityName(BaseCrudController<?, ?, ?, ?, ?, ?, ?> controller) {
+    private String resolvePermissionPrefix(BaseCrudController<?, ?, ?, ?, ?, ?, ?> controller) {
+        String customPrefix = controller.permissionPrefix();
+        if (customPrefix != null && !customPrefix.isBlank()) {
+            String normalized = customPrefix.trim();
+            while (normalized.endsWith(":")) {
+                normalized = normalized.substring(0, normalized.length() - 1);
+            }
+            if (!normalized.isBlank()) {
+                return normalized;
+            }
+        }
         Class<?> entityClass = controller.getEntityClass();
         if (entityClass == null) {
             return "unknown";
         }
-        return toSnakeCase(entityClass.getSimpleName());
+        return toColonCase(entityClass.getSimpleName());
     }
 
-    private String toSnakeCase(String name) {
+    private String toColonCase(String name) {
         if (name == null || name.isEmpty()) {
             return name;
         }

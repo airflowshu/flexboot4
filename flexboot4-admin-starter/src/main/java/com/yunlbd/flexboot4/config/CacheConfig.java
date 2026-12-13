@@ -5,6 +5,8 @@ import com.yunlbd.flexboot4.cache.TableVersionProvider;
 import com.yunlbd.flexboot4.cache.TableVersions;
 import com.yunlbd.flexboot4.cache.VersionedQueryKeyGenerator;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,6 +26,8 @@ import java.time.Duration;
 public class CacheConfig {
 
     @Bean
+    @ConditionalOnMissingBean(org.springframework.cache.CacheManager.class)
+    @ConditionalOnBean(RedisConnectionFactory.class)
     public org.springframework.cache.CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         // 使用 RedisSerializer.json() 获取通用的 JSON 序列化器 (推荐方式)
         RedisSerializer<Object> serializer = RedisSerializer.json();
@@ -41,11 +45,13 @@ public class CacheConfig {
     }
 
     @Bean
+    @ConditionalOnMissingBean(DynamicCacheResolver.class)
     public DynamicCacheResolver dynamicCacheResolver(org.springframework.cache.CacheManager cacheManager) {
         return new DynamicCacheResolver(cacheManager);
     }
 
     @Bean
+    @ConditionalOnMissingBean(TableVersionProvider.class)
     public TableVersionProvider tableVersionProvider(ObjectProvider<org.springframework.data.redis.core.StringRedisTemplate> redisProvider) {
         org.springframework.data.redis.core.StringRedisTemplate redis = redisProvider.getIfAvailable();
         if (redis == null) {
@@ -69,6 +75,7 @@ public class CacheConfig {
     }
 
     @Bean
+    @ConditionalOnMissingBean(name = "versionedQueryKeyGenerator")
     public org.springframework.cache.interceptor.KeyGenerator versionedQueryKeyGenerator() {
         return new VersionedQueryKeyGenerator();
     }

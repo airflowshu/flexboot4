@@ -1,22 +1,21 @@
-# Flexboot4 架构重构说明
+# Flexboot4 Starter 架构说明
 
 ## 模块结构
 
-重构后的 flexboot4 采用 **Starter 架构**，清晰分离了库模块和应用模块：
+flexboot4 采用 **Starter 架构**，清晰分离了库模块与内部聚合应用模块：
 
 ### 核心模块
 
-- **flexboot4-core**: 纯 Java 共享库，无 Spring 依赖
-- **flexboot4-bom**: Bill of Materials，统一管理所有模块版本
+- **flexboot4-core**: 纯 Java 共享库，无 Spring 依赖（含 `ApiResult`、`BusinessException`、`SearchDto`、`FileStorage` 契约等）
+- **flexboot4-bom**: Bill of Materials，统一管理所有 `flexboot4-*` 模块版本（当前 `1.0.1-SNAPSHOT`）
 
-### Starter 模块（可作为库引入）
+### Starter 模块（可发布并按需引入）
 
-- **flexboot4-admin-kernel**: Starter 公共底座，提供跨模块契约、公共模型、用户上下文与基础自动装配
-- **flexboot4-admin-starter**: 提供 RBAC、用户管理、权限控制等基础能力
-- **flexboot4-kb-starter**: 提供知识库功能（文档解析、存储等）
-- **flexboot4-media-starter**: 提供媒体处理能力（视频、音频等）
-- **flexboot4-sms4j-starter**: 提供短信发送与厂商配置管理能力（基于 sms4j）
+- **flexboot4-admin-kernel**: Starter 公共底座，提供 `BaseEntity`、`BaseCrudController`、`EntityCrudController`、`BaseServiceImpl`、`CacheableBaseServiceImpl`、扩展点接口（`SecurityIgnoreUrlsCustomizer`、`DynamicTableNameResolver`）与基础自动装配
+- **flexboot4-admin-starter**: 提供 RBAC、用户/角色/菜单/部门、JWT 认证鉴权、Flyway 多模块迁移合并、文件管理与操作日志等基础能力
 - **flexboot4-cms-starter**: 提供 CMS 内容管理、模板管理与静态发布能力
+- **flexboot4-media-starter**: 提供媒体处理能力（ZLMediaKit / GB28181）
+- **flexboot4-sms4j-starter**: 提供多通道短信发送与厂商配置管理能力（基于 sms4j）
 
 ### 前端业务包
 
@@ -28,149 +27,71 @@
 | `flexboot4-cms-starter` | `@flexboot4/cms-web` |
 | `flexboot4-media-starter` | `@flexboot4/media-web` |
 | `flexboot4-sms4j-starter` | `@flexboot4/sms4j-web` |
-| `flexboot4-kb-starter` | `@flexboot4/kb-web` |
 
-新项目接入某个后端 starter 时，也需要在前端宿主注册对应 web package。当前采用 pnpm workspace 编译期集成，后续稳定后可发布到 npm 或私有 registry。
+### 内部聚合应用模块
 
-### 应用模块（可独立运行）
+- **flexboot4-bootstrap**: 仅用于本仓库内部开发联调，不作为 Maven artifact 发布。
 
-- **flexboot4-bootstrap**: 内部开发测试用，聚合所有 starter
-
-### 其他模块
-
-- **flexboot4-ai**: AI 网关服务（独立模块）
-
-## 使用方式
+## 外部业务项目使用方式
 
 ### 方式一：使用 BOM 统一管理版本（推荐）
 
-在外部项目的 `build.gradle.kts` 中：
+先在 `flexboot4` 根目录发布到本地 Maven 仓库（或私服）：
+
+```bash
+./gradlew publishToMavenLocal
+```
+
+然后在外部业务项目的 `build.gradle.kts` 中引入：
 
 ```kotlin
 plugins {
     id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
+    java
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
     // 引入 BOM，统一版本管理
-    implementation(platform("com.yunlbd:flexboot4-bom:0.0.1-SNAPSHOT"))
-    
-    // 引入基础 RBAC 能力
+    implementation(platform("com.yunlbd:flexboot4-bom:1.0.1-SNAPSHOT"))
+
+    // 必选：基础 RBAC 与后台底座
     implementation("com.yunlbd:flexboot4-admin-starter")
-    
-    // 如果需要知识库功能（可选）
-    implementation("com.yunlbd:flexboot4-kb-starter")
-    
-    // 如果需要媒体处理功能（可选）
-    implementation("com.yunlbd:flexboot4-media-starter")
 
-    // 如果需要短信能力（可选）
-    implementation("com.yunlbd:flexboot4-sms4j-starter")
+    // 按需引入业务 Starter（可选）
+    // implementation("com.yunlbd:flexboot4-cms-starter")
+    // implementation("com.yunlbd:flexboot4-media-starter")
+    // implementation("com.yunlbd:flexboot4-sms4j-starter")
 
-    // 如果需要 CMS 能力（可选）
-    implementation("com.yunlbd:flexboot4-cms-starter")
+    // 如需启用 MinIO 对象存储（可选，默认使用本地文件存储）
+    // runtimeOnly("io.minio:minio:9.0.4")
 }
 ```
 
-### 方式二：直接指定版本
+### 方式二：本地联调 Composite Build
 
-```kotlin
-dependencies {
-    // 引入基础 RBAC 能力
-    implementation("com.yunlbd:flexboot4-admin-starter:0.0.1-SNAPSHOT")
-    
-    // 如果需要知识库功能（可选）
-    implementation("com.yunlbd:flexboot4-kb-starter:0.0.1-SNAPSHOT")
-    
-    // 如果需要媒体处理功能（可选）
-    implementation("com.yunlbd:flexboot4-media-starter:0.0.1-SNAPSHOT")
-
-    // 如果需要短信能力（可选）
-    implementation("com.yunlbd:flexboot4-sms4j-starter:0.0.1-SNAPSHOT")
-
-    // 如果需要 CMS 能力（可选）
-    implementation("com.yunlbd:flexboot4-cms-starter:0.0.1-SNAPSHOT")
-}
-```
-
-### 方式三：本地开发时使用（Composite Build）
-
-如果在本地同时开发 flexboot4 和外部项目：
-
-在外部项目的 `settings.gradle.kts` 中：
+当需要同时修改底座与业务项目时，在业务项目的 `settings.gradle.kts` 中加入：
 
 ```kotlin
 includeBuild("../flexboot4")
 ```
 
-然后在 `build.gradle.kts` 中：
-
-```kotlin
-dependencies {
-    implementation("com.yunlbd:flexboot4-admin-starter")
-    implementation("com.yunlbd:flexboot4-kb-starter")
-    implementation("com.yunlbd:flexboot4-media-starter")
-    implementation("com.yunlbd:flexboot4-sms4j-starter")
-    implementation("com.yunlbd:flexboot4-cms-starter")
-}
-```
-
-## 外部项目示例
-
-### 最小化示例（仅使用基础 RBAC）
-
-```kotlin
-// build.gradle.kts
-dependencies {
-    implementation("com.yunlbd:flexboot4-admin-starter:0.0.1-SNAPSHOT")
-}
-```
+### 外部业务启动类示例
 
 ```java
-// YourApplication.java
-package com.example.yourapp;
-
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.SpringApplication;
-
-@SpringBootApplication
-public class YourApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(YourApplication.class, args);
-    }
-}
-```
-
-### 完整示例（使用所有功能）
-
-```kotlin
-// build.gradle.kts
-dependencies {
-    implementation(platform("com.yunlbd:flexboot4-bom:0.0.1-SNAPSHOT"))
-    
-    implementation("com.yunlbd:flexboot4-admin-starter")
-    implementation("com.yunlbd:flexboot4-kb-starter")
-    implementation("com.yunlbd:flexboot4-media-starter")
-    implementation("com.yunlbd:flexboot4-sms4j-starter")
-    implementation("com.yunlbd:flexboot4-cms-starter")
-}
-```
-
-```java
-// YourApplication.java
 package com.example.yourapp;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.scheduling.annotation.EnableAsync;
 
 @SpringBootApplication
-@EnableCaching
-@EnableAsync
-@MapperScan("com.example.yourapp.mapper")
+@MapperScan("com.example.yourapp.mapper") // 只需扫描业务自己的 Mapper 包
 public class YourApplication {
     public static void main(String[] args) {
         SpringApplication.run(YourApplication.class, args);
@@ -178,113 +99,36 @@ public class YourApplication {
 }
 ```
 
-## 配置说明
+## 外部业务配置与扩展点
 
-在外部项目的 `application.yml` 中，需要配置数据库、Redis 等必要信息：
+### 基础配置示例（`application.yml`）
 
 ```yaml
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/your_db
-    username: your_username
+    url: jdbc:postgresql://127.0.0.1:5432/your_biz_db
+    username: your_user
     password: your_password
-  
-  redis:
-    host: localhost
-    port: 6379
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
 
-# 如果使用了 KB 模块，可能需要额外配置
-flexboot4:
-  kb:
-    storage-path: /path/to/kb/storage
-
-# 如果使用了 Media 模块，可能需要额外配置
-flexboot4:
-  media:
-    storage-path: /path/to/media/storage
-
-# 如果使用了 SMS4J 模块，可能需要额外配置（可通过环境变量覆盖默认值）
-sms:
-  account-max: ${SMS_ACCOUNT_MAX_TIMES:10}
-  minute-max: ${SMS_ACCOUNT_RANGE_TIME:1}
-  is-print: false
+security:
+  ignore:
+    # 业务白名单会自动追加到框架内置白名单之后，不会覆盖登录/文档等默认路径
+    urls:
+      - /api/public/**
+    # 如业务接口使用 /api/biz/**，可纳入默认拒绝保护
+    default-deny-prefixes:
+      - /api/biz/
 ```
 
-## 发布到 Maven 仓库
+### 主要扩展点
 
-当需要将 flexboot4 发布到 Maven 仓库供外部使用时：
-
-```bash
-# 发布到本地 Maven 仓库
-./gradlew publishToMavenLocal
-
-# 发布到远程 Maven 仓库（需要配置仓库信息）
-./gradlew publish
-```
-
-## 内部开发
-
-### 运行 Bootstrap（测试所有功能）
-
-```bash
-./gradlew :flexboot4-bootstrap:bootRun
-```
-
-### 构建所有模块
-
-```bash
-./gradlew build
-```
-
-## 迁移指南
-
-### 从旧架构迁移
-
-如果之前直接依赖了 `flexboot4-admin`、`flexboot4-kb`、`flexboot4-media`，需要修改为：
-
-**旧方式：**
-```kotlin
-dependencies {
-    implementation(project(":flexboot4-admin"))
-    implementation(project(":flexboot4-kb"))
-}
-```
-
-**新方式：**
-```kotlin
-dependencies {
-    implementation(project(":flexboot4-admin-starter"))
-    implementation(project(":flexboot4-kb-starter"))
-    implementation(project(":flexboot4-sms4j-starter"))
-}
-```
-
-## 目录结构对照
-
-```
-flexboot4/
-├── flexboot4-bom/              # BOM 模块（新增）
-├── flexboot4-core/             # 核心库（不变）
-├── flexboot4-admin-kernel/     # Starter 公共底座（公共契约与模型）
-├── flexboot4-admin-starter/    # Admin Starter（原 flexboot4-admin 拆分）
-├── flexboot4-kb-starter/       # KB Starter（原 flexboot4-kb 重命名）
-├── flexboot4-media-starter/    # Media Starter（原 flexboot4-media 重命名）
-├── flexboot4-sms4j-starter/    # SMS4J Starter（短信厂商配置与发送能力）
-├── flexboot4-bootstrap/        # 内部开发测试（角色调整）
-└── flexboot4-ai/               # AI 网关（独立模块）
-```
-
-## 优势
-
-1. **清晰的职责划分**：Starter 是库，Bootstrap 是内部测试入口
-2. **灵活的模块组合**：按需引入 KB、Media、SMS 等扩展
-3. **统一的版本管理**：通过 BOM 避免版本冲突
-4. **便于发布**：Starter 可发布到 Maven 仓库供外部使用
-5. **降低耦合**：Bootstrap 仅用于内部开发，不对外暴露
-
-## 注意事项
-
-1. **自动装配**：各 starter 已提供 Spring Boot 标准自动装配入口，外部项目不需要手写 `scanBasePackages("com.yunlbd.flexboot4")`
-2. **Mapper 扫描**：如果业务项目有自己的 Mapper，只扫描业务包即可；FlexBoot4 starter 内部 Mapper 由自动装配负责
-3. **配置文件**：Admin Starter 不包含 `application.yml`，外部项目需自行配置
-4. **数据库**：Admin Starter 依赖 PostgreSQL，确保外部项目配置了正确的数据源
+- **白名单编程扩展**：注册 `SecurityIgnoreUrlsCustomizer` Bean，动态追加放行路径（例如 CMS Starter 借此注册静态发布路径）。
+- **默认安全链 / 缓存 / 异常 / OpenAPI 覆盖**：`SecurityFilterChain`、`AuthenticationManager`、`CacheManager`、`GlobalExceptionHandler`、`OpenAPI` 均声明了 `@ConditionalOnMissingBean`，业务项目可按需自定义覆盖。
+- **动态分表组合**：注册 `DynamicTableNameResolver` Bean，自动与框架操作日志季度分表组成责任链，互不覆盖。
+- **Service 缓存按需开启**：业务 Service 默认继承 `BaseServiceImpl`（无强行缓存，安全适用事务/高频写表）；读多写少表可显式继承 `CacheableBaseServiceImpl` 并声明 `@CacheConfig(cacheNames = "...")`。
+- **自定义权限码前缀**：业务 Controller 继承 `BaseCrudController` 后可覆写 `permissionPrefix()` 与 `maxListSize()`。
+- **Flyway 迁移隔离**：框架迁移位于 `classpath:db/flexboot4-migration/<module>/postgresql`（版本号 `V1000`–`V4010`），业务 SQL 直接放 `classpath:db/migration`（如 `V1__biz_init.sql`）即可自动合并执行。

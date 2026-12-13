@@ -12,7 +12,7 @@ import com.yunlbd.flexboot4.media.dto.MediaServerTestRequest;
 import com.yunlbd.flexboot4.media.dto.MediaServerTestResult;
 import com.yunlbd.flexboot4.media.enums.MediaServerStatus;
 import com.yunlbd.flexboot4.service.media.MediaServerService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.stereotype.Service;
@@ -25,7 +25,7 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 @CacheConfig(cacheNames = "mediaServer")
-public class MediaServerServiceImpl extends BaseServiceImpl<MediaServerMapper, MediaServer> implements MediaServerService {
+public class MediaServerServiceImpl extends CacheableBaseServiceImpl<MediaServerMapper, MediaServer> implements MediaServerService {
 
     private static final String HOOK_PATH_PREFIX = "/api/admin/media/zlm/hook";
 

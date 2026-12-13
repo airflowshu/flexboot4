@@ -8,7 +8,7 @@ import com.yunlbd.flexboot4.media.enums.MediaPlayStatus;
 import com.yunlbd.flexboot4.media.enums.MediaSessionStatus;
 import com.yunlbd.flexboot4.service.media.MediaChannelService;
 import com.yunlbd.flexboot4.service.media.MediaStreamSessionService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import java.util.List;
 
 @Service
 @CacheConfig(cacheNames = "mediaStreamSession")
-public class MediaStreamSessionServiceImpl extends BaseServiceImpl<MediaStreamSessionMapper, MediaStreamSession> implements MediaStreamSessionService {
+public class MediaStreamSessionServiceImpl extends CacheableBaseServiceImpl<MediaStreamSessionMapper, MediaStreamSession> implements MediaStreamSessionService {
 
     private final MediaChannelService mediaChannelService;
 

@@ -3,7 +3,7 @@ package com.yunlbd.flexboot4.service.ops.impl;
 import com.yunlbd.flexboot4.entity.ops.SysDictItem;
 import com.yunlbd.flexboot4.mapper.SysDictItemMapper;
 import com.yunlbd.flexboot4.service.ops.SysDictItemService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +18,7 @@ import java.util.List;
  */
 @Service
 @CacheConfig(cacheNames = "sysDictItem")
-public class SysDictItemServiceImpl extends BaseServiceImpl<SysDictItemMapper, SysDictItem> implements SysDictItemService{
+public class SysDictItemServiceImpl extends CacheableBaseServiceImpl<SysDictItemMapper, SysDictItem> implements SysDictItemService{
 
     //如果是中间表，需要声明其关联影响的每张表，否则缓存将不会被清除
     @Override

@@ -25,6 +25,4 @@ public class SysFileExportRow {
     private String bucketName;
     @ExcelProperty("对象Key")
     private String objectKey;
-    @ExcelProperty("AI状态")
-    private String aiStatus;
 }

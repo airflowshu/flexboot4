@@ -9,7 +9,7 @@ import com.yunlbd.flexboot4.media.enums.MediaOnlineStatus;
 import com.yunlbd.flexboot4.service.media.MediaChannelService;
 import com.yunlbd.flexboot4.service.media.MediaDeviceService;
 import com.yunlbd.flexboot4.service.media.MediaStreamSessionService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 
 @Service
 @CacheConfig(cacheNames = "mediaDevice")
-public class MediaDeviceServiceImpl extends BaseServiceImpl<MediaDeviceMapper, MediaDevice> implements MediaDeviceService {
+public class MediaDeviceServiceImpl extends CacheableBaseServiceImpl<MediaDeviceMapper, MediaDevice> implements MediaDeviceService {
 
     private final MediaChannelService mediaChannelService;
     private final MediaStreamSessionService mediaStreamSessionService;

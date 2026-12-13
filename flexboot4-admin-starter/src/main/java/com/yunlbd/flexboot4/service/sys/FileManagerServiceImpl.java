@@ -5,7 +5,6 @@ import com.yunlbd.flexboot4.common.annotation.BumpTableVersion;
 import com.yunlbd.flexboot4.entity.sys.SysFile;
 import com.yunlbd.flexboot4.entity.sys.table.SysFileTableDef;
 import com.yunlbd.flexboot4.file.*;
-import com.yunlbd.flexboot4.file.ai.AiParseStatus;
 import com.yunlbd.flexboot4.storage.FileStorageRegistry;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -73,7 +72,7 @@ public class FileManagerServiceImpl implements FileManagerService {
         FileObject meta = new FileObject(
                 id, tenantId, bizType, bizId,
                 fileName, null, contentType, size, hash,
-                location, "UPLOADED", 0, null, null
+                location
         );
 
         // 4. 上传到存储
@@ -175,11 +174,6 @@ public class FileManagerServiceImpl implements FileManagerService {
         entity.setStorageType(stored.location().storageType().name());
         entity.setBucketName(stored.location().bucket());
         entity.setObjectKey(stored.location().objectKey());
-        entity.setAiStatus(stored.aiStatus());
-        entity.setAiParseStatus(AiParseStatus.PENDING.name());
-        entity.setChunkCount(stored.chunkCount());
-        entity.setTokenEstimate(stored.tokenEstimate());
-        entity.setEmbeddingModel(stored.embeddingModel());
         return entity;
     }
 
@@ -282,11 +276,7 @@ public class FileManagerServiceImpl implements FileManagerService {
                 f.getMimeType(),
                 f.getFileSize() == null ? 0L : f.getFileSize(),
                 f.getFileHash(),
-                location,
-                f.getAiStatus(),
-                f.getChunkCount() == null ? 0 : f.getChunkCount(),
-                f.getTokenEstimate(),
-                f.getEmbeddingModel()
+                location
         );
     }
 

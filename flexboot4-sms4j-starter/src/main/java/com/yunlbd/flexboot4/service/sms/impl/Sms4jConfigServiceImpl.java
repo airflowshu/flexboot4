@@ -7,7 +7,7 @@ import com.yunlbd.flexboot4.dto.sms.Sms4jConfigTestResult;
 import com.yunlbd.flexboot4.entity.sms.Sms4jConfig;
 import com.yunlbd.flexboot4.mapper.Sms4jConfigMapper;
 import com.yunlbd.flexboot4.service.sms.Sms4jConfigService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import com.yunlbd.flexboot4.sms.Sms4jConfigAdapter;
 import com.yunlbd.flexboot4.sms.Sms4jConfigTestStatus;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +34,7 @@ import static com.yunlbd.flexboot4.entity.sms.table.Sms4jConfigTableDef.SMS4J_CO
 @Service
 @RequiredArgsConstructor
 @CacheConfig(cacheNames = "sms4jConfig")
-public class Sms4jConfigServiceImpl extends BaseServiceImpl<Sms4jConfigMapper, Sms4jConfig>
+public class Sms4jConfigServiceImpl extends CacheableBaseServiceImpl<Sms4jConfigMapper, Sms4jConfig>
         implements Sms4jConfigService {
 
     @Override

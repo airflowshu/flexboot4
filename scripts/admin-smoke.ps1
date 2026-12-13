@@ -148,15 +148,6 @@ try {
         }
     }
 
-    Step "api key page" {
-        Invoke-Api -Method "POST" -Path "/api/admin/api-key/page" -Body @{
-            pageNumber = 1
-            pageSize = 10
-            items = @()
-            orders = @(@{ column = "createTime"; asc = $false })
-        }
-    }
-
     if (-not $SkipMonitor) {
         Step "monitor stats" {
             Invoke-Api -Method "GET" -Path "/api/admin/monitor/stats"

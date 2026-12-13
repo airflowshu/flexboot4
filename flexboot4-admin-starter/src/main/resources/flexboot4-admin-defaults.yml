@@ -13,20 +13,10 @@ spring:
       max-request-size: 100MB
 security:
   ignore:
-    urls:
-      - /resources/**
-      - /static/**
-      - /api/admin/auth/options
-      - /api/admin/auth/login
-      - /api/admin/auth/mfa/verify
-      - /api/admin/auth/sms-code
-      - /api/admin/auth/forget-password
-      - /api/admin/auth/reset-password
-      - /api/admin/auth/oauth/**
-      - /api/admin/file/access/**
-      - /v3/api-docs/**
-      - /scalar/**
-      - /error
+    # 内置框架白名单已在 IgnoreUrlsConfig.DEFAULT_URLS 中默认合并，业务项目在 application.yml 中配置
+    # security.ignore.urls 时会自动追加而不会覆盖登录/文档等内置白名单；如需完全接管可设 include-defaults: false
+    include-defaults: true
+    urls: []
 
 flexboot4:
   flyway:

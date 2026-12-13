@@ -8,6 +8,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 @CacheConfig(cacheNames = "sysFile")
-public class SysFileServiceImpl extends BaseServiceImpl<SysFileMapper, SysFile> implements SysFileService {
+public class SysFileServiceImpl extends CacheableBaseServiceImpl<SysFileMapper, SysFile> implements SysFileService {
 }
 

@@ -25,7 +25,6 @@ dependencies {
     api(libs.postgresqlJdbc)
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
     api(libs.mybatisFlexStarter)
-    implementation(libs.mybatisFlexCodegen)
     annotationProcessor(libs.mybatisFlexProcessor)
     implementation(libs.mybatisFlexReactorSpring)
     implementation(libs.hikariCp)
@@ -51,9 +50,11 @@ dependencies {
     implementation(libs.ip2region)
     implementation(libs.yauaa)
     implementation(libs.oshiCore)
-    api(libs.minio)
+    compileOnly(libs.minio)
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation(libs.minio)
+    testImplementation(libs.mybatisFlexCodegen)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

@@ -8,5 +8,5 @@ import org.springframework.stereotype.Service;
 
 @Service
 @CacheConfig(cacheNames = "sysUserMfa")
-public class SysUserMfaServiceImpl extends BaseServiceImpl<SysUserMfaMapper, SysUserMfa> implements SysUserMfaService {
+public class SysUserMfaServiceImpl extends CacheableBaseServiceImpl<SysUserMfaMapper, SysUserMfa> implements SysUserMfaService {
 }

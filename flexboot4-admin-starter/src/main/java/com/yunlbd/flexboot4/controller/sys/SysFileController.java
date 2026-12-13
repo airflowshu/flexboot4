@@ -68,8 +68,7 @@ public class SysFileController extends BaseCrudController<SysFileService, SysFil
         return CrudFieldPolicy.same(List.of(
                 "id", "tenantId", "bizType", "bizId", "fileName", "fileExt",
                 "mimeType", "fileSize", "fileHash", "storageType", "bucketName",
-                "objectKey", "aiStatus", "aiParseStatus", "aiEmbedStatus",
-                "chunkCount", "tokenEstimate", "embeddingModel", "remark",
+                "objectKey", "remark",
                 "createTime", "lastModifyTime"
         ));
     }

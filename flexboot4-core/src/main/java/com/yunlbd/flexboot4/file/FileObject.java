@@ -10,10 +10,6 @@ public record FileObject(
         String mimeType,
         long fileSize,
         String fileHash,
-        FileLocation location,
-        String aiStatus,
-        int chunkCount,
-        Integer tokenEstimate,
-        String embeddingModel
+        FileLocation location
 ) {
 }

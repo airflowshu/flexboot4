@@ -62,11 +62,7 @@ public class LocalFileStorage implements FileStorage {
                 contentType,
                 size,
                 meta.fileHash(),
-                location,
-                meta.aiStatus(),
-                meta.chunkCount(),
-                meta.tokenEstimate(),
-                meta.embeddingModel()
+                location
         );
     }
 

@@ -7,7 +7,7 @@ import com.yunlbd.flexboot4.media.dto.GatewayReloadRequest;
 import com.yunlbd.flexboot4.media.enums.MediaGatewayRuntimeStatus;
 import com.yunlbd.flexboot4.service.media.MediaGatewayRuntimeManager;
 import com.yunlbd.flexboot4.service.media.MediaGatewayService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 @Service
 @CacheConfig(cacheNames = "mediaGateway")
-public class MediaGatewayServiceImpl extends BaseServiceImpl<MediaGatewayMapper, MediaGateway> implements MediaGatewayService {
+public class MediaGatewayServiceImpl extends CacheableBaseServiceImpl<MediaGatewayMapper, MediaGateway> implements MediaGatewayService {
 
     private final MediaGatewayRuntimeManager mediaGatewayRuntimeManager;
 

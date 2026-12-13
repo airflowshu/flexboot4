@@ -75,11 +75,6 @@ media:
   enabled: ${MEDIA_ENABLED:true}
   runtime-check-enabled: ${MEDIA_RUNTIME_CHECK_ENABLED:true}
 
-file:
-  embedding:
-    stream:
-      enabled: ${FILE_EMBEDDING_STREAM_ENABLED:true}
-
 # 日志级别配置
 logging:
   level:

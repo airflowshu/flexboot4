@@ -7,7 +7,7 @@ import com.mybatisflex.core.query.QueryWrapper;
 import com.yunlbd.flexboot4.entity.ops.SysConfig;
 import com.yunlbd.flexboot4.mapper.SysConfigMapper;
 import com.yunlbd.flexboot4.service.ops.SysConfigService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheConfig;
@@ -45,7 +45,7 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 @CacheConfig(cacheNames = "sysConfig")
-public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysConfig> implements SysConfigService {
+public class SysConfigServiceImpl extends CacheableBaseServiceImpl<SysConfigMapper, SysConfig> implements SysConfigService {
 
     private static final Integer STATUS_ENABLED = 1;
     private static final String TYPE_STRING = "STRING";

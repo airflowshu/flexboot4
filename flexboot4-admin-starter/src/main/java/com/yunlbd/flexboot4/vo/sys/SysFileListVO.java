@@ -17,10 +17,4 @@ public class SysFileListVO extends BaseAuditVO {
     private String storageType;
     private String bucketName;
     private String objectKey;
-    private String aiStatus;
-    private String aiParseStatus;
-    private String aiEmbedStatus;
-    private Integer chunkCount;
-    private Integer tokenEstimate;
-    private String embeddingModel;
 }

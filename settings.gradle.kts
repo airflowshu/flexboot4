@@ -17,10 +17,8 @@ include(
     ":flexboot4-core",
     ":flexboot4-admin-kernel",
     ":flexboot4-admin-starter",
-    ":flexboot4-kb-starter",
     ":flexboot4-media-starter",
     ":flexboot4-sms4j-starter",
     ":flexboot4-cms-starter",
-    ":flexboot4-bootstrap",
-    ":flexboot4-ai"
+    ":flexboot4-bootstrap"
 )

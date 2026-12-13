@@ -70,17 +70,7 @@ public class JwtUtil {
     }
 
     private static List<String> deriveScopes(List<String> roles) {
-        if (roles == null || roles.isEmpty()) {
-            return List.of(JwtScopes.ADMIN);
-        }
-        boolean allowAi = roles.stream().anyMatch(r -> {
-            String v = r == null ? "" : r.trim();
-            return v.equalsIgnoreCase("AI_USER")
-                    || v.equalsIgnoreCase("ROLE_AI_USER")
-                    || v.equalsIgnoreCase("ADMIN")
-                    || v.equalsIgnoreCase("SUPER");
-        });
-        return allowAi ? List.of(JwtScopes.ADMIN, JwtScopes.AI) : List.of(JwtScopes.ADMIN);
+        return List.of(JwtScopes.ADMIN);
     }
 
     public boolean hasScope(String token, String requiredScope) {

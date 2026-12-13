@@ -197,12 +197,6 @@ CREATE TABLE IF NOT EXISTS sys_file (
     storage_type VARCHAR(32) DEFAULT 'LOCAL',
     bucket_name VARCHAR(128),
     object_key VARCHAR(500),
-    ai_status VARCHAR(32),
-    ai_parse_status VARCHAR(32),
-    ai_embed_status VARCHAR(32),
-    chunk_count INTEGER DEFAULT 0,
-    token_estimate INTEGER DEFAULT 0,
-    embedding_model VARCHAR(120),
     version BIGINT DEFAULT 0,
     del_flag INTEGER DEFAULT 0,
     create_time TIMESTAMP DEFAULT now(),
@@ -434,35 +428,6 @@ COMMENT ON TABLE sys_version_log IS '系统版本日志表';
 CREATE UNIQUE INDEX IF NOT EXISTS uk_sys_version_log_no_alive
     ON sys_version_log(version_no)
     WHERE del_flag = 0;
-
-
-CREATE TABLE IF NOT EXISTS ai_api_key (
-    id VARCHAR(64) PRIMARY KEY,
-    key_name VARCHAR(120) NOT NULL,
-    api_key VARCHAR(160) NOT NULL,
-    user_id VARCHAR(64),
-    status INTEGER DEFAULT 1,
-    quote BIGINT DEFAULT 0,
-    used BIGINT DEFAULT 0,
-    model_scope TEXT,
-    expires_at TIMESTAMP,
-    last_used_time TIMESTAMP,
-    notes TEXT,
-    version BIGINT DEFAULT 0,
-    del_flag INTEGER DEFAULT 0,
-    create_time TIMESTAMP DEFAULT now(),
-    last_modify_time TIMESTAMP DEFAULT now(),
-    create_by VARCHAR(64),
-    last_modify_by VARCHAR(64),
-    remark VARCHAR(500)
-);
-
-COMMENT ON TABLE ai_api_key IS 'AI API Key表';
-
-CREATE UNIQUE INDEX IF NOT EXISTS uk_ai_api_key_alive
-    ON ai_api_key(api_key)
-    WHERE del_flag = 0;
-CREATE INDEX IF NOT EXISTS idx_ai_api_key_user_id ON ai_api_key(user_id);
 
 
 INSERT INTO sys_dept (id, dept_name, order_no, status, parent_id, create_time, last_modify_time, del_flag, version)

@@ -45,6 +45,7 @@ class PermissionCheckInterceptorTest {
         );
 
         assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(response.getContentAsString()).contains("\"code\":401").contains("\"message\"");
         verify(metricsRecorder).increment(eq("flexboot4.auth.anonymous_denied"), any());
     }
 
@@ -59,7 +60,7 @@ class PermissionCheckInterceptorTest {
         );
 
         assertThat(response.getStatus()).isEqualTo(403);
-        assertThat(response.getContentAsString()).contains("权限不足");
+        assertThat(response.getContentAsString()).contains("\"code\":403").contains("\"message\"").contains("权限不足");
         verify(metricsRecorder).increment(eq("flexboot4.permission.denied"), any());
     }
 
@@ -237,6 +238,38 @@ class PermissionCheckInterceptorTest {
         assertThat(smsCodeAllowed).isTrue();
     }
 
+    @Test
+    void customPermissionPrefixOverridesEntityDerivedPrefix() throws Exception {
+        setLoginUser("user-1", "alice", List.of("biz:order:add"));
+
+        boolean allowed = interceptor.preHandle(
+                request("/api/admin/orders"),
+                new MockHttpServletResponse(),
+                handler(CustomPrefixController.class, "create", Object.class)
+        );
+
+        assertThat(allowed).isTrue();
+    }
+
+    @Test
+    void customDefaultDenyPrefixRejectsUnannotatedBizEndpoint() throws Exception {
+        IgnoreUrlsConfig config = ignoreUrls();
+        config.setDefaultDenyPrefixes(List.of("/api/biz/"));
+        PermissionCheckInterceptor customInterceptor = new PermissionCheckInterceptor(config, metricsRecorder);
+        setLoginUser("user-1", "alice", List.of("sys:monitor:stats"));
+
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        boolean allowed = customInterceptor.preHandle(
+                request("/api/biz/orders/custom"),
+                response,
+                handler(AdminEndpoint.class, "unannotated")
+        );
+
+        assertThat(allowed).isFalse();
+        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(response.getContentAsString()).contains("\"message\"").contains("权限不足");
+    }
+
     private MockHttpServletResponse preHandle(String uri, Class<?> beanType, String methodName) throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
         interceptor.preHandle(request(uri), response, handler(beanType, methodName));
@@ -335,6 +368,13 @@ class PermissionCheckInterceptorTest {
         @Override
         public Class<TestEntity> getEntityClass() {
             return TestEntity.class;
+        }
+    }
+
+    static class CustomPrefixController extends TestEntityController {
+        @Override
+        public String permissionPrefix() {
+            return "biz:order";
         }
     }
 }

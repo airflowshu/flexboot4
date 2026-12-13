@@ -96,11 +96,7 @@ class LocalFileStorageTest {
                 "text/plain",
                 5,
                 "hash",
-                new FileLocation(StorageType.LOCAL, null, null, null, null),
-                "UPLOADED",
-                0,
-                null,
-                null
+                new FileLocation(StorageType.LOCAL, null, null, null, null)
         );
     }
 }

@@ -8,7 +8,7 @@ import com.yunlbd.flexboot4.media.dto.MediaScreenDetail;
 import com.yunlbd.flexboot4.media.dto.ScreenSaveRequest;
 import com.yunlbd.flexboot4.service.media.MediaScreenService;
 import com.yunlbd.flexboot4.service.media.MediaScreenSlotService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @CacheConfig(cacheNames = "mediaScreen")
-public class MediaScreenServiceImpl extends BaseServiceImpl<MediaScreenMapper, MediaScreen> implements MediaScreenService {
+public class MediaScreenServiceImpl extends CacheableBaseServiceImpl<MediaScreenMapper, MediaScreen> implements MediaScreenService {
 
     private final MediaScreenSlotService mediaScreenSlotService;
 

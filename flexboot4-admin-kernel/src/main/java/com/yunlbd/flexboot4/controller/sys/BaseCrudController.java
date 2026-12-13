@@ -140,13 +140,18 @@ public abstract class BaseCrudController<S extends IExtendedService<E>, E, ID ex
                     examples = @io.swagger.v3.oas.annotations.media.ExampleObject(value = SearchDtoExample)
             )
     )
-    @Operation(summary = "List Query", description = "List all entities matching criteria.")
+    @Operation(summary = "List Query", description = "List entities matching criteria (capped by maxListSize).")
     @OperLog(businessType = BusinessType.QUERY, isSaveResponseData = false)
     @PostMapping("/list")
     public ApiResult<List<ListVO>> list(@RequestBody SearchDto searchDto) {
         SearchDto normalized = normalizeSearchDto(searchDto);
         validateSearchDto(normalized);
-        return ApiResult.success(crudMapper.toListVOList(service.listWithRelations(normalized)));
+        List<E> records = service.listWithRelations(normalized);
+        int cap = maxListSize();
+        if (cap > 0 && records != null && records.size() > cap) {
+            records = records.subList(0, cap);
+        }
+        return ApiResult.success(crudMapper.toListVOList(records));
     }
 
     @Operation(summary = "Export Excel", description = "Export matching records to Excel. Supports GET/POST and HTTP Range resume.")
@@ -209,6 +214,22 @@ public abstract class BaseCrudController<S extends IExtendedService<E>, E, ID ex
 
     protected CrudExcelSupport<E, ?, ?> excelSupport() {
         return CrudExcelSupport.entity(getEntityClass());
+    }
+
+    /**
+     * 自定义 CRUD 权限码前缀（如 {@code "biz:order"}）。
+     * 返回 {@code null} 或空白时默认按实体类名驼峰转冒号自动推导（如 {@code SysUser -> sys:user}）。
+     */
+    public String permissionPrefix() {
+        return null;
+    }
+
+    /**
+     * {@code POST /list} 单次最大返回条数保护，防止大业务表无分页拉取引发 OOM。
+     * 子类可按需覆写（返回 {@code <= 0} 表示不限制）。
+     */
+    protected int maxListSize() {
+        return 2000;
     }
 
     public abstract Class<E> getEntityClass();

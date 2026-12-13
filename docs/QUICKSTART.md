@@ -68,7 +68,6 @@ dependencies {
     // implementation("com.yunlbd:flexboot4-cms-starter")
     // implementation("com.yunlbd:flexboot4-media-starter")
     // implementation("com.yunlbd:flexboot4-sms4j-starter")
-    // implementation("com.yunlbd:flexboot4-kb-starter")
 }
 ```
 

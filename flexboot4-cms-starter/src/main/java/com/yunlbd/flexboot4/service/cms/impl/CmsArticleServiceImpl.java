@@ -17,7 +17,7 @@ import com.yunlbd.flexboot4.query.SearchDtoUtils;
 import com.yunlbd.flexboot4.service.cms.CmsArticleService;
 import com.yunlbd.flexboot4.service.cms.CmsContentSanitizer;
 import com.yunlbd.flexboot4.service.cms.CmsTemplateRenderService;
-import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import com.yunlbd.flexboot4.service.sys.impl.CacheableBaseServiceImpl;
 import org.jspecify.annotations.NonNull;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
@@ -29,7 +29,7 @@ import java.util.Objects;
 
 @Service
 @CacheConfig(cacheNames = "cmsArticle")
-public class CmsArticleServiceImpl extends BaseServiceImpl<CmsArticleMapper, CmsArticle> implements CmsArticleService {
+public class CmsArticleServiceImpl extends CacheableBaseServiceImpl<CmsArticleMapper, CmsArticle> implements CmsArticleService {
 
     private final CmsTemplateRenderService templateRenderService;
     private final CmsContentSanitizer cmsContentSanitizer;

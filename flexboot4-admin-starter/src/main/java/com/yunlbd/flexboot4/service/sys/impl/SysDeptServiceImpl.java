@@ -14,6 +14,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @CacheConfig(cacheNames = "sysDept")
-public class SysDeptServiceImpl extends BaseServiceImpl<SysDeptMapper, SysDept> implements SysDeptService {
+public class SysDeptServiceImpl extends CacheableBaseServiceImpl<SysDeptMapper, SysDept> implements SysDeptService {
 
 }

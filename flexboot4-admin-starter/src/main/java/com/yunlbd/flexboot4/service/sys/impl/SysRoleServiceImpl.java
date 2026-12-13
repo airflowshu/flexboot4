@@ -14,6 +14,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @CacheConfig(cacheNames = "sysRole")
-public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleMapper, SysRole> implements SysRoleService {
+public class SysRoleServiceImpl extends CacheableBaseServiceImpl<SysRoleMapper, SysRole> implements SysRoleService {
 
 }

@@ -26,11 +26,12 @@ public class ConfigurationValidator implements CommandLineRunner {
         log.info("配置验证开始");
         log.info("=".repeat(80));
 
-        log.info("Security Ignore URLs 数量: {}", ignoreUrlsConfig.getUrls().size());
+        var urls = ignoreUrlsConfig.getEffectiveUrls();
+        log.info("Security Ignore URLs 数量: {}", urls.size());
         log.info("Security Ignore URLs 内容:");
-        ignoreUrlsConfig.getUrls().forEach(url -> log.info("  - {}", url));
+        urls.forEach(url -> log.info("  - {}", url));
 
-        if (ignoreUrlsConfig.getUrls().isEmpty()) {
+        if (urls.isEmpty()) {
             log.error("❌ 配置加载失败！Security ignore URLs 为空！");
             log.error("请检查 spring.config.import 是否正确配置");
         } else {

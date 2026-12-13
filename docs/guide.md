@@ -13,19 +13,16 @@ flexboot4-admin-kernel
   CrudFieldPolicy、CrudExcelSupport、DefaultCrudMapper、查询构建器等。
 
 flexboot4-admin-starter
-  Admin/RBAC/系统管理/运维能力，包含用户、角色、菜单、配置、文件、API Key 等。
+  Admin/RBAC/系统管理/运维能力，包含用户、角色、菜单、配置、文件等。
 
 业务 starter
-  CMS、Media、SMS4J、KB 等按需引入，原则上只依赖 admin-kernel。
+  CMS、Media、SMS4J 等按需引入，原则上只依赖 admin-kernel。
 
 flexboot4-bootstrap
   内部开发聚合应用，用于本仓库联调。
-
-flexboot4-ai
-  AI Gateway 独立服务。
 ```
 
-更多模块文档见 [模块文档索引](modules.md)。AI 厂商模型、DeepSeek V4 与 APISIX 接入见 [AI 厂商模型接入指南](ai-provider-models.md)。
+更多模块文档见 [模块文档索引](modules.md)。
 
 ## 2. CRUD 范式
 
@@ -64,7 +61,6 @@ ListVO 和 DetailVO 是 API 输出契约，不直接复用 Entity。DetailVO 可
 - `SysRole`
 - `SysMenu`
 - `SysConfig`
-- `AiApiKey`
 - `SysFile`
 
 示例：

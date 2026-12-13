@@ -23,16 +23,16 @@ public class BootstrapModuleInfoPrinter {
         ClassLoader classLoader = ClassUtils.getDefaultClassLoader();
 
         boolean adminPresent = isPresent(classLoader, "com.yunlbd.flexboot4.controller.sys.AuthController");
-        boolean kbPresent = isPresent(classLoader, "com.yunlbd.flexboot4.service.kb.KnowledgeBaseService");
         boolean mediaPresent = isPresent(classLoader, "com.yunlbd.flexboot4.media.MediaAutoConfiguration");
         boolean sms4jPresent = isPresent(classLoader, "com.yunlbd.flexboot4.config.SmsSupplierConfigDataSource");
+        boolean cmsPresent = isPresent(classLoader, "com.yunlbd.flexboot4.controller.cms.CmsArticleController");
 
         List<String> modules = new ArrayList<>();
         if (adminPresent) {
             modules.add("admin");
         }
-        if (kbPresent) {
-            modules.add("kb");
+        if (cmsPresent) {
+            modules.add("cms");
         }
         if (mediaPresent) {
             modules.add("media");

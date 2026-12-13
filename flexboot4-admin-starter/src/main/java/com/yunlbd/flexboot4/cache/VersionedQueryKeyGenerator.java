@@ -1,16 +1,33 @@
 package com.yunlbd.flexboot4.cache;
 
+import com.mybatisflex.annotation.RelationManyToMany;
+import com.mybatisflex.annotation.RelationManyToOne;
+import com.mybatisflex.annotation.RelationOneToMany;
+import com.mybatisflex.annotation.RelationOneToOne;
 import com.mybatisflex.annotation.Table;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.yunlbd.flexboot4.dto.SearchDto;
+import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
 import org.jspecify.annotations.NullMarked;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.cache.interceptor.KeyGenerator;
+import org.springframework.core.ResolvableType;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class VersionedQueryKeyGenerator implements KeyGenerator {
+
+    private static final Map<Class<?>, Set<String>> ENTITY_TABLES_CACHE = new ConcurrentHashMap<>();
+
     @Override
     @NullMarked
     public Object generate(Object target, Method method, Object... params) {
@@ -19,15 +36,19 @@ public class VersionedQueryKeyGenerator implements KeyGenerator {
 
         Page<?> page = null;
         QueryWrapper query = null;
-        Object id = null;
+        boolean hasSearchDto = false;
+        StringJoiner extraArgs = new StringJoiner("|");
 
         for (Object p : params) {
             if (p instanceof Page<?> pg) {
                 page = pg;
             } else if (p instanceof QueryWrapper qw) {
                 query = qw;
-            } else if (id == null) {
-                id = p;
+            } else {
+                if (p instanceof SearchDto) {
+                    hasSearchDto = true;
+                }
+                extraArgs.add(String.valueOf(p));
             }
         }
 
@@ -37,19 +58,28 @@ public class VersionedQueryKeyGenerator implements KeyGenerator {
         }
 
         String sql = query != null ? query.toSQL() : null;
-        Set<String> tables = SqlTableNameExtractor.extractTables(sql);
-        
-        // 如果没有从SQL中提取到表名，尝试从目标类推断实体表名
+        Set<String> tables = new TreeSet<>(SqlTableNameExtractor.extractTables(sql));
+
+        // 如果没有从 SQL 中提取到表名（如 getById / pageWithRelations(SearchDto)），推断主表及关联表名
         if (tables.isEmpty()) {
-            tables = Set.of(inferTableName(target));
+            Class<?> entityClass = inferEntityClass(target);
+            if (entityClass != null) {
+                if (hasSearchDto || "getById".equals(method.getName()) || "getOne".equals(method.getName())) {
+                    tables.addAll(resolveEntityAndRelationTables(entityClass));
+                } else {
+                    tables.add(resolveTableName(entityClass));
+                }
+            } else {
+                tables.add("unknown");
+            }
         }
-        
+
         sj.add(versionPart(tables));
 
-        if (id != null && query == null) {
-            sj.add(String.valueOf(id));
-        } else if (sql != null) {
+        if (sql != null) {
             sj.add(sql);
+        } else if (extraArgs.length() > 0) {
+            sj.add(extraArgs.toString());
         }
 
         return sj.toString();
@@ -65,38 +95,71 @@ public class VersionedQueryKeyGenerator implements KeyGenerator {
         }
         return sj.toString();
     }
-    
-    private static String inferTableName(Object target) {
-        // 从目标对象的泛型信息或实体类的@Table注解推断表名
-        Class<?> targetClass = target.getClass();
-        
-        // 查找继承链中泛型参数为实体类的类
-        while (targetClass != null && targetClass != Object.class) {
-            Class<?> superClass = targetClass.getSuperclass();
-            if (superClass != null && superClass.getName().contains("BaseServiceImpl")) {
-                // 尝试通过反射获取泛型参数对应的实体类
-                try {
-                    java.lang.reflect.Type genericSuperclass = targetClass.getGenericSuperclass();
-                    if (genericSuperclass instanceof java.lang.reflect.ParameterizedType pType) {
-                        java.lang.reflect.Type[] actualTypeArguments = pType.getActualTypeArguments();
-                        if (actualTypeArguments.length > 1) {
-                            Class<?> entityClass = (Class<?>) actualTypeArguments[1];
-                            Table tableAnnotation = entityClass.getAnnotation(Table.class);
-                            if (tableAnnotation != null && tableAnnotation.value() != null) {
-                                return tableAnnotation.value();
-                            }
-                            return entityClass.getSimpleName();
-                        }
+
+    private static Class<?> inferEntityClass(Object target) {
+        if (target == null) {
+            return null;
+        }
+        Class<?> targetClass = AopUtils.getTargetClass(target);
+        try {
+            Class<?> resolved = ResolvableType.forClass(targetClass).as(BaseServiceImpl.class).getGeneric(1).resolve();
+            if (resolved != null) {
+                return resolved;
+            }
+        } catch (Throwable ignored) {
+            // Fall through.
+        }
+        return null;
+    }
+
+    private static Set<String> resolveEntityAndRelationTables(Class<?> entityClass) {
+        return ENTITY_TABLES_CACHE.computeIfAbsent(entityClass, VersionedQueryKeyGenerator::scanEntityTables);
+    }
+
+    private static Set<String> scanEntityTables(Class<?> entityClass) {
+        Set<String> tables = new LinkedHashSet<>();
+        tables.add(resolveTableName(entityClass));
+        Class<?> current = entityClass;
+        while (current != null && current != Object.class) {
+            for (Field field : current.getDeclaredFields()) {
+                RelationManyToMany m2m = field.getAnnotation(RelationManyToMany.class);
+                if (m2m != null) {
+                    if (!m2m.joinTable().isBlank()) {
+                        tables.add(m2m.joinTable());
                     }
-                } catch (Exception e) {
-                    // 如果反射失败，回退到其他方法
+                    addTargetTable(tables, field);
+                    continue;
+                }
+                if (field.isAnnotationPresent(RelationManyToOne.class)
+                        || field.isAnnotationPresent(RelationOneToMany.class)
+                        || field.isAnnotationPresent(RelationOneToOne.class)) {
+                    addTargetTable(tables, field);
                 }
             }
-            targetClass = targetClass.getSuperclass();
+            current = current.getSuperclass();
         }
-        
-        // 如果无法推断，返回一个默认值
-        return "unknown";
+        return Set.copyOf(tables);
+    }
+
+    private static void addTargetTable(Set<String> tables, Field field) {
+        Class<?> fieldType = field.getType();
+        if (Collection.class.isAssignableFrom(fieldType)) {
+            Class<?> elementType = ResolvableType.forField(field).asCollection().getGeneric(0).resolve();
+            if (elementType != null && elementType.isAnnotationPresent(Table.class)) {
+                tables.add(resolveTableName(elementType));
+            }
+            return;
+        }
+        if (fieldType.isAnnotationPresent(Table.class)) {
+            tables.add(resolveTableName(fieldType));
+        }
+    }
+
+    private static String resolveTableName(Class<?> entityClass) {
+        Table tableAnnotation = entityClass.getAnnotation(Table.class);
+        if (tableAnnotation != null && tableAnnotation.value() != null && !tableAnnotation.value().isBlank()) {
+            return tableAnnotation.value();
+        }
+        return entityClass.getSimpleName();
     }
 }
-

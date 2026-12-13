@@ -51,10 +51,6 @@ class MinioFileStorageTest {
                 "text/plain",
                 content.length,
                 "hash-1",
-                null,
-                null,
-                0,
-                null,
                 null
         );
 
@@ -74,8 +70,7 @@ class MinioFileStorageTest {
         FileObject withLocation = new FileObject(
                 "file-1", "tenant-1", "doc", "biz-1", "sample.txt", "txt",
                 "text/plain", content.length, "hash-1",
-                new FileLocation(StorageType.MINIO, "test-bucket", "files/sample.txt", null, "http://minio.local:9000"),
-                null, 0, null, null
+                new FileLocation(StorageType.MINIO, "test-bucket", "files/sample.txt", null, "http://minio.local:9000")
         );
         FileAccessDescriptor descriptor = storage.generateAccessUrl(withLocation, Duration.ofMinutes(5), false);
         assertThat(descriptor.url()).isEqualTo("https://minio.local/test-bucket/files/sample.txt");

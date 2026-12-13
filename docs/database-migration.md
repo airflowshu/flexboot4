@@ -66,8 +66,6 @@ V3000__cms_schema.sql
 V3010__cms_menu_data.sql
 V4000__media_schema.sql
 V4010__media_menu_data.sql
-V5000__kb_schema.sql
-V5010__kb_menu_data.sql
 ```
 
 新增模块时先分配新的版本段；同一模块后续演进只在自己的版本段内递增。

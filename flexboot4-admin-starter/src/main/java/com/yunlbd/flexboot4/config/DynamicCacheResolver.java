@@ -1,18 +1,31 @@
 package com.yunlbd.flexboot4.config;
 
+import com.mybatisflex.annotation.Table;
+import com.yunlbd.flexboot4.service.sys.impl.BaseServiceImpl;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.interceptor.CacheOperationInvocationContext;
 import org.springframework.cache.interceptor.SimpleCacheResolver;
+import org.springframework.core.ResolvableType;
+import org.springframework.core.annotation.AnnotationUtils;
 
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 自定义 CacheResolver
- * 用于动态解析继承 BaseServiceImpl 的子类上的 @CacheConfig 注解中配置的 cacheNames
+ * 自定义 CacheResolver：
+ * 优先解析方法/类上的 {@code @CacheConfig(cacheNames = ...)}；
+ * 若子类遗漏声明，自动回退到实体表名或服务类名，避免运行时因空缓存名直接抛异常。
  */
+@Slf4j
 public class DynamicCacheResolver extends SimpleCacheResolver {
+
+    private final Set<Class<?>> warnedFallbackTypes = ConcurrentHashMap.newKeySet();
 
     public DynamicCacheResolver(CacheManager cacheManager) {
         super(cacheManager);
@@ -20,21 +33,37 @@ public class DynamicCacheResolver extends SimpleCacheResolver {
 
     @Override
     protected Collection<String> getCacheNames(CacheOperationInvocationContext<?> context) {
-        // 1. 尝试获取方法或类上的 @Cacheable/@CacheEvict 等注解中显式指定的 cacheNames
         Collection<String> cacheNames = super.getCacheNames(context);
         if (!cacheNames.isEmpty()) {
             return cacheNames;
         }
 
-        // 2. 如果注解中没有指定，则尝试获取目标类（子类）上的 @CacheConfig 注解
-        Class<?> targetClass = context.getTarget().getClass();
-        CacheConfig cacheConfig = targetClass.getAnnotation(CacheConfig.class);
-        
+        Class<?> targetClass = AopUtils.getTargetClass(context.getTarget());
+        CacheConfig cacheConfig = AnnotationUtils.findAnnotation(targetClass, CacheConfig.class);
         if (cacheConfig != null && cacheConfig.cacheNames().length > 0) {
-            return java.util.Arrays.asList(cacheConfig.cacheNames());
+            return Arrays.asList(cacheConfig.cacheNames());
         }
-        
-        // 3. 都没有配置，则无法解析，返回空列表（可能会导致异常）
-        return Collections.emptyList();
+
+        String fallbackName = resolveFallbackCacheName(targetClass);
+        if (warnedFallbackTypes.add(targetClass)) {
+            log.warn("Missing @CacheConfig on {}, falling back to cache name '{}'", targetClass.getName(), fallbackName);
+        }
+        return List.of(fallbackName);
+    }
+
+    private String resolveFallbackCacheName(Class<?> targetClass) {
+        try {
+            Class<?> entityClass = ResolvableType.forClass(targetClass).as(BaseServiceImpl.class).getGeneric(1).resolve();
+            if (entityClass != null) {
+                Table table = entityClass.getAnnotation(Table.class);
+                if (table != null && table.value() != null && !table.value().isBlank()) {
+                    return table.value();
+                }
+                return entityClass.getSimpleName();
+            }
+        } catch (Throwable ignored) {
+            // Fall through to service class name.
+        }
+        return targetClass.getSimpleName();
     }
 }

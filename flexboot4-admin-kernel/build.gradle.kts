@@ -22,7 +22,6 @@ dependencies {
     annotationProcessor(libs.mapstructProcessor)
     api(libs.mybatisFlexStarter)
     api(libs.postgresqlJdbc)
-    implementation(libs.mybatisFlexCodegen)
     annotationProcessor(libs.mybatisFlexProcessor)
     implementation(libs.mybatisFlexReactorSpring)
 

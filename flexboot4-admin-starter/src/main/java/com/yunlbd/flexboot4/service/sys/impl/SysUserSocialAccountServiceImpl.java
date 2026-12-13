@@ -9,6 +9,6 @@ import org.springframework.stereotype.Service;
 @Service
 @CacheConfig(cacheNames = "sysUserSocialAccount")
 public class SysUserSocialAccountServiceImpl
-        extends BaseServiceImpl<SysUserSocialAccountMapper, SysUserSocialAccount>
+        extends CacheableBaseServiceImpl<SysUserSocialAccountMapper, SysUserSocialAccount>
         implements SysUserSocialAccountService {
 }
