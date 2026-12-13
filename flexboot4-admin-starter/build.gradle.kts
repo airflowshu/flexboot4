@@ -40,9 +40,6 @@ dependencies {
         implementation(libs.jacksonCore) {
             because("fix CVE-2024-50379 - Jackson async parser DoS")
         }
-        implementation(libs.jacksonCore) {
-            because("fix CVE-2024-50379 - Jackson async parser DoS")
-        }
     }
 
     api(libs.jjwtApi)

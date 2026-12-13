@@ -1,17 +1,16 @@
 package com.yunlbd.flexboot4.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.ext.javatime.deser.LocalDateDeserializer;
+import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer;
+import tools.jackson.databind.ext.javatime.deser.LocalTimeDeserializer;
+import tools.jackson.databind.ext.javatime.ser.LocalDateSerializer;
+import tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer;
+import tools.jackson.databind.ext.javatime.ser.LocalTimeSerializer;
+import tools.jackson.databind.module.SimpleModule;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -30,37 +29,34 @@ public class JacksonConfig {
     private static final String TIME_FORMAT = "HH:mm:ss";
 
     @Bean
-    @Primary
-    public ObjectMapper objectMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
+    public JsonMapperBuilderCustomizer flexboot4JsonMapperBuilderCustomizer() {
+        return builder -> {
+            // 禁用将日期写为时间戳
+            builder.disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        // 禁用将日期写为时间戳
-        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            // 创建自定义时间模块并注册序列化器和反序列化器
+            SimpleModule javaTimeModule = new SimpleModule();
 
-        // 创建 JavaTimeModule 并注册自定义的序列化器和反序列化器
-        JavaTimeModule javaTimeModule = new JavaTimeModule();
+            // LocalDateTime
+            javaTimeModule.addSerializer(LocalDateTime.class,
+                    new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
+            javaTimeModule.addDeserializer(LocalDateTime.class,
+                    new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
 
-        // LocalDateTime
-        javaTimeModule.addSerializer(LocalDateTime.class,
-            new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
-        javaTimeModule.addDeserializer(LocalDateTime.class,
-            new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT)));
+            // LocalDate
+            javaTimeModule.addSerializer(LocalDate.class,
+                    new LocalDateSerializer(DateTimeFormatter.ofPattern(DATE_FORMAT)));
+            javaTimeModule.addDeserializer(LocalDate.class,
+                    new LocalDateDeserializer(DateTimeFormatter.ofPattern(DATE_FORMAT)));
 
-        // LocalDate
-        javaTimeModule.addSerializer(LocalDate.class,
-            new LocalDateSerializer(DateTimeFormatter.ofPattern(DATE_FORMAT)));
-        javaTimeModule.addDeserializer(LocalDate.class,
-            new LocalDateDeserializer(DateTimeFormatter.ofPattern(DATE_FORMAT)));
+            // LocalTime
+            javaTimeModule.addSerializer(LocalTime.class,
+                    new LocalTimeSerializer(DateTimeFormatter.ofPattern(TIME_FORMAT)));
+            javaTimeModule.addDeserializer(LocalTime.class,
+                    new LocalTimeDeserializer(DateTimeFormatter.ofPattern(TIME_FORMAT)));
 
-        // LocalTime
-        javaTimeModule.addSerializer(LocalTime.class,
-            new LocalTimeSerializer(DateTimeFormatter.ofPattern(TIME_FORMAT)));
-        javaTimeModule.addDeserializer(LocalTime.class,
-            new LocalTimeDeserializer(DateTimeFormatter.ofPattern(TIME_FORMAT)));
-
-        // 注册模块
-        objectMapper.registerModule(javaTimeModule);
-
-        return objectMapper;
+            // 注册模块
+            builder.addModule(javaTimeModule);
+        };
     }
 }

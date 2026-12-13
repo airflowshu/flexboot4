@@ -1,7 +1,8 @@
 package com.yunlbd.flexboot4.converter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 public class DefaultCrudMapper<E, CreateReq, UpdateReq, ListVO, DetailVO>
         implements CrudMapper<E, CreateReq, UpdateReq, ListVO, DetailVO> {
@@ -9,9 +10,10 @@ public class DefaultCrudMapper<E, CreateReq, UpdateReq, ListVO, DetailVO>
     private final Class<E> entityClass;
     private final Class<ListVO> listVOClass;
     private final Class<DetailVO> detailVOClass;
-    private final ObjectMapper objectMapper = new ObjectMapper()
-            .findAndRegisterModules()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private final ObjectMapper objectMapper = JsonMapper.builder()
+            .findAndAddModules()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
     public DefaultCrudMapper(Class<E> entityClass, Class<ListVO> listVOClass, Class<DetailVO> detailVOClass) {
         this.entityClass = entityClass;

@@ -3,7 +3,7 @@ package com.yunlbd.flexboot4.storage;
 import com.yunlbd.flexboot4.config.MinioProperties;
 import com.yunlbd.flexboot4.file.*;
 import io.minio.*;
-import io.minio.http.Method;
+import io.minio.Http.Method;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.stereotype.Component;
@@ -48,7 +48,7 @@ public class MinioFileStorage implements FileStorage {
             PutObjectArgs.Builder builder = PutObjectArgs.builder()
                     .bucket(resolveBucket(meta))
                     .object(objectKey)
-                    .stream(data, size, -1);
+                    .stream(data, size, -1L);
             if (contentType != null && !contentType.isBlank()) {
                 builder.contentType(contentType);
             }

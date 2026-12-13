@@ -1,6 +1,6 @@
 package com.yunlbd.flexboot4.media;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.yunlbd.flexboot4.mapper.MediaCascadeBindingMapper;
 import com.yunlbd.flexboot4.mapper.MediaCascadePlatformMapper;
 import com.yunlbd.flexboot4.mapper.MediaChannelMapper;

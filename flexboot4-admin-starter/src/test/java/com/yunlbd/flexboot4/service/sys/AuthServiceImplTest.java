@@ -1,6 +1,6 @@
 package com.yunlbd.flexboot4.service.sys;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.yunlbd.flexboot4.dto.AuthLoginOptions;
 import com.yunlbd.flexboot4.dto.LoginReq;

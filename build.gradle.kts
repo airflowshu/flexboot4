@@ -32,6 +32,7 @@ subprojects {
     }
 
     plugins.withId("io.spring.dependency-management") {
+        extra["postgresql.version"] = rootProject.libs.versions.postgresqlJdbc.get()
         extensions.getByName("dependencyManagement").withGroovyBuilder {
             "imports" {
                 "mavenBom"(
@@ -44,6 +45,7 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
         systemProperty("file.encoding", "UTF-8")
         systemProperty("user.language", "zh")
         systemProperty("user.country", "CN")

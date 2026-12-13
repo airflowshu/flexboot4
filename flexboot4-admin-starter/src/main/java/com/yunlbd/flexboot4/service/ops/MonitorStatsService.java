@@ -3,7 +3,7 @@ package com.yunlbd.flexboot4.service.ops;
 import com.yunlbd.flexboot4.monitor.CgroupMetricsReader;
 import com.yunlbd.flexboot4.monitor.ContainerRuntimeDetector;
 import org.springframework.stereotype.Service;
-import oshi.SystemInfo;
+import oshi.ffm.SystemInfo;
 import oshi.hardware.CentralProcessor;
 import oshi.hardware.GlobalMemory;
 import oshi.hardware.HardwareAbstractionLayer;

@@ -1,7 +1,7 @@
 package com.yunlbd.flexboot4.service.sys.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.yunlbd.flexboot4.dto.AuthLoginOptions;
 import com.yunlbd.flexboot4.dto.LoginMethodOption;
@@ -422,7 +422,7 @@ public class SocialAuthServiceImpl implements SocialAuthService {
     private void setJson(String key, Object payload, long ttlMinutes) {
         try {
             redisTemplate.opsForValue().set(key, objectMapper.writeValueAsString(payload), ttlMinutes, TimeUnit.MINUTES);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("OAuth 状态写入失败", e);
         }
     }

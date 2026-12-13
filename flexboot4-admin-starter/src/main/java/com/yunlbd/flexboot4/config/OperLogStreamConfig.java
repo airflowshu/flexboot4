@@ -1,6 +1,6 @@
 package com.yunlbd.flexboot4.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.yunlbd.flexboot4.listener.OperLogStreamListener;
 import com.yunlbd.flexboot4.lock.DistributedLockService;
 import com.yunlbd.flexboot4.metrics.MetricsRecorder;
