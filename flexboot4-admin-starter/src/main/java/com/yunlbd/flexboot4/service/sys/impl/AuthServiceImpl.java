@@ -1,7 +1,7 @@
 package com.yunlbd.flexboot4.service.sys.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.yunlbd.flexboot4.dto.AdminResetPasswordReq;
 import com.yunlbd.flexboot4.dto.AuthLoginOptions;
@@ -113,7 +113,7 @@ public class AuthServiceImpl implements IAuthService {
         }
         try {
             return objectMapper.readValue(raw, AuthLoginOptions.class).mergeDefaults();
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Invalid auth login options config, fallback to defaults: {}", e.getMessage());
             return AuthLoginOptions.defaults();
         }
@@ -550,7 +550,7 @@ public class AuthServiceImpl implements IAuthService {
                     MFA_CHALLENGE_TTL_MINUTES,
                     TimeUnit.MINUTES
             );
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to store MFA challenge", e);
         }
     }

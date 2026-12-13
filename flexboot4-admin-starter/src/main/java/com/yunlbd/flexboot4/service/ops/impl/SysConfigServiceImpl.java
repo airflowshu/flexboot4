@@ -1,8 +1,8 @@
 package com.yunlbd.flexboot4.service.ops.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.yunlbd.flexboot4.entity.ops.SysConfig;
 import com.yunlbd.flexboot4.mapper.SysConfigMapper;
@@ -168,7 +168,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
     private <T> T convertArray(String value, T defaultValue) {
         try {
             return (T) objectMapper.readValue(value, new TypeReference<List<Object>>() {});
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("数组解析失败: {}", value);
             return defaultValue;
         }
@@ -188,7 +188,7 @@ public class SysConfigServiceImpl extends BaseServiceImpl<SysConfigMapper, SysCo
                 // 简单值
                 return (T) objectMapper.readValue(value, Object.class);
             }
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("JSON解析失败: {}", value);
             return defaultValue;
         }

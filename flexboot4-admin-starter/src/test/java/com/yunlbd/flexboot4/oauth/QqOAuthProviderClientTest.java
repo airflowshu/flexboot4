@@ -1,6 +1,6 @@
 package com.yunlbd.flexboot4.oauth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.yunlbd.flexboot4.dto.oauth.OAuthProviderProfile;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;

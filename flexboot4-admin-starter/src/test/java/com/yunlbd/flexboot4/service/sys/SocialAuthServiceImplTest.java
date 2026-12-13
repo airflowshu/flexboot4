@@ -1,6 +1,7 @@
 package com.yunlbd.flexboot4.service.sys;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.yunlbd.flexboot4.dto.AuthLoginOptions;
 import com.yunlbd.flexboot4.dto.LoginProviderOption;
@@ -42,7 +43,7 @@ class SocialAuthServiceImplTest {
     private final StringRedisTemplate redisTemplate = mock(StringRedisTemplate.class);
     private final ValueOperations<String, String> valueOperations = mock(ValueOperations.class);
     private final AuthenticationManager authenticationManager = mock(AuthenticationManager.class);
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+    private final ObjectMapper objectMapper = JsonMapper.builder().findAndAddModules().build();
     private final FakeProviderClient providerClient = new FakeProviderClient();
     private final FakeProviderClient qqProviderClient = new FakeProviderClient("qq", "qq-openid", null, false);
     private SocialAuthServiceImpl service;

@@ -2,9 +2,10 @@ package com.yunlbd.flexboot4.util;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.lionsoul.ip2region.xdb.LongByteArray;
 import org.lionsoul.ip2region.xdb.Searcher;
+import org.lionsoul.ip2region.xdb.Version;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.util.StreamUtils;
 
 import java.io.InputStream;
 
@@ -17,10 +18,11 @@ public class IpUtils {
         try {
             // 从 ClassPath 读取 ip2region.xdb 文件到内存
             ClassPathResource resource = new ClassPathResource("ip2region.xdb");
-            InputStream inputStream = resource.getInputStream();
-            byte[] cBuff = StreamUtils.copyToByteArray(inputStream);
-            searcher = Searcher.newWithBuffer(cBuff);
-            log.info("Ip2region loaded successfully.");
+            try (InputStream inputStream = resource.getInputStream()) {
+                LongByteArray cBuff = Searcher.loadContentFromInputStream(inputStream);
+                searcher = Searcher.newWithBuffer(Version.IPv4, cBuff);
+                log.info("Ip2region loaded successfully.");
+            }
         } catch (Exception e) {
             log.error("Failed to load ip2region.xdb: {}", e.getMessage(), e);
         }

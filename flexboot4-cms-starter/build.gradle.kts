@@ -17,7 +17,7 @@ dependencies {
     annotationProcessor(libs.mapstructProcessor)
 
     implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
-    implementation("org.jsoup:jsoup:1.18.3")
+    implementation(libs.jsoup)
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
