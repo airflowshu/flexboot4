@@ -7,19 +7,14 @@ import com.yunlbd.flexboot4.file.FileObject;
 import com.yunlbd.flexboot4.file.FileStorage;
 import com.yunlbd.flexboot4.file.StorageType;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.UUID;
 
 @Component
@@ -86,11 +81,7 @@ public class LocalFileStorage implements FileStorage {
 
     @Override
     public FileAccessDescriptor generateAccessUrl(FileObject fileObject, Duration ttl, boolean attachment) {
-        Instant expireAt = Instant.now().plus(ttl);
-        String token = tokenService.createToken(fileObject.id(), expireAt, attachment);
-        String path = normalizeAccessPath(properties.getAccessUrlPath());
-        String url = buildAccessUrl(path, token, fileObject.fileName());
-        return new FileAccessDescriptor(url, expireAt, attachment ? "attachment" : "inline", token);
+        return SignedFileAccessUrlBuilder.build(properties, tokenService, fileObject, ttl, attachment);
     }
 
     public Path resolveObjectPath(String objectKey) {
@@ -144,32 +135,5 @@ public class LocalFileStorage implements FileStorage {
 
     private String sanitizeSegment(String segment) {
         return segment.replaceAll("[^a-zA-Z0-9._-]", "_");
-    }
-
-    private String normalizeAccessPath(String path) {
-        if (path == null || path.isBlank()) {
-            return "/api/admin/file/access";
-        }
-        String normalized = path.startsWith("/") ? path : "/" + path;
-        return normalized.endsWith("/") ? normalized.substring(0, normalized.length() - 1) : normalized;
-    }
-
-    private String buildAccessUrl(String path, String token, String fileName) {
-        String previewName = previewFileName(fileName);
-        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes) {
-            return ServletUriComponentsBuilder.fromCurrentContextPath()
-                    .path(path)
-                    .pathSegment(token, previewName)
-                    .toUriString();
-        }
-        return path + "/" + token + "/" + previewName;
-    }
-
-    private String previewFileName(String fileName) {
-        String ext = extension(fileName);
-        if (ext == null || ext.isBlank()) {
-            return "preview";
-        }
-        return "preview." + ext.toLowerCase(Locale.ROOT);
     }
 }

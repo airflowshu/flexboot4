@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main">
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <div class="terminal-pill">
+          <span>$ cms-ssg --theme=tech-dark --offline</span>
+        </div>
+        <h1 class="hero-title" th:text="${site.heroTitle != null and !#strings.isEmpty(site.heroTitle) ? site.heroTitle : site.siteName}">FlexBoot4 Tech Portal</h1>
+        <p class="hero-subtitle" th:text="${site.heroSubtitle != null and !#strings.isEmpty(site.heroSubtitle) ? site.heroSubtitle : site.seoDescription}">高对比度技术文档与架构知识静态门户</p>
+        <div class="hero-actions">
+          <a class="btn-primary"
+             th:if="${site.heroCtaText != null and !#strings.isEmpty(site.heroCtaText)}"
+             th:href="${cms.url(basePath, site.heroCtaUrl != null and !#strings.isEmpty(site.heroCtaUrl) ? site.heroCtaUrl : 'category/tech/index.html')}"
+             th:text="${site.heroCtaText}">浏览文档</a>
+          <a class="btn-secondary" th:href="${basePath + 'search/index.html'}">Ctrl/Cmd + Search</a>
+        </div>
+      </div>
+
+      <div class="terminal-panel">
+        <div class="terminal-bar">
+          <div class="terminal-dots">
+            <span class="terminal-dot" style="background:#ef4444;"></span>
+            <span class="terminal-dot" style="background:#f59e0b;"></span>
+            <span class="terminal-dot" style="background:#10b981;"></span>
+          </div>
+          <span>build-status.json</span>
+        </div>
+        <div class="terminal-body">
+          <div style="color:var(--text-muted);">$ flexboot4-cms status --static</div>
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-val" th:text="${siteStats.articleCount}">0</div>
+              <div class="metric-lbl">ARTICLES</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val" th:text="${siteStats.categoryCount}">0</div>
+              <div class="metric-lbl">CHANNELS</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val" th:text="${siteStats.tagCount}">0</div>
+              <div class="metric-lbl">TAGS</div>
+            </div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--text-muted);"
+               th:text="'last_publish = ' + ${siteStats.publishedAt}">last_publish</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" th:if="${featuredArticles != null and !featuredArticles.isEmpty()}">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">// 置顶与核心文档</h2>
+        <a class="section-more" th:href="${basePath + 'search/index.html'}">all_docs() →</a>
+      </div>
+      <div class="card-grid">
+        <th:block th:each="art : ${featuredArticles}">
+          <article th:replace="~{fragments/layout :: articleCard(${art})}"></article>
+        </th:block>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">// 最新技术动态</h2>
+        <a class="section-more" th:href="${basePath + 'tags/index.html'}">browse_tags() →</a>
+      </div>
+      <div class="card-grid" th:if="${latestArticles != null and !latestArticles.isEmpty()}">
+        <th:block th:each="art : ${latestArticles}">
+          <article th:replace="~{fragments/layout :: articleCard(${art})}"></article>
+        </th:block>
+      </div>
+      <div class="empty-state" th:if="${latestArticles == null or latestArticles.isEmpty()}">
+        暂无已发布技术文档。
+      </div>
+    </div>
+  </section>
+
+  <section class="section" th:if="${categorySections != null and !categorySections.isEmpty()}">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">// 模块与专栏索引</h2>
+      </div>
+      <div class="category-columns-grid">
+        <div class="panel" th:each="sec : ${categorySections}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+            <h3 style="margin:0;font-size:16.5px;" th:text="${sec.category.categoryName}">栏目</h3>
+            <a class="section-more" th:href="${cms.url(basePath, sec.category.relativePath)}">open/ →</a>
+          </div>
+          <ul class="compact-list">
+            <li class="compact-list-item" th:each="art : ${sec.articles}">
+              <a class="compact-list-link" th:href="${cms.url(basePath, art.relativePath)}">
+                <span class="compact-list-title" th:text="${art.title}">标题</span>
+                <span class="compact-list-date" th:text="${art.publishTimeText}">日期</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

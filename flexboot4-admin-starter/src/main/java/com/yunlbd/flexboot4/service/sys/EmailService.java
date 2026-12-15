@@ -13,7 +13,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 @Slf4j
 @Service
@@ -40,8 +40,8 @@ public class EmailService {
         String emailKey = RESET_TOKEN_EMAIL_KEY_PREFIX + token;
         int expirationMinutes = mailProperties.getTokenExpirationMinutes();
 
-        redisTemplate.opsForValue().set(tokenKey, userId, expirationMinutes, TimeUnit.MINUTES);
-        redisTemplate.opsForValue().set(emailKey, email, expirationMinutes, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(tokenKey, userId, Duration.ofMinutes(expirationMinutes));
+        redisTemplate.opsForValue().set(emailKey, email, Duration.ofMinutes(expirationMinutes));
 
         String resetLink = mailProperties.getResetUrl() + "?token=" + token;
 

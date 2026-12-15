@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main">
+  <section class="page-banner">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="${basePath + 'index.html'}">头版首页</a>
+        <span>/</span>
+        <span th:text="${currentCategory.categoryName}">单页</span>
+      </nav>
+      <h1 class="page-title" th:text="${article != null ? article.title : currentCategory.categoryName}">关于我们</h1>
+      <p class="page-desc" th:text="${article != null and !#strings.isEmpty(article.summary) ? article.summary : currentCategory.description}">简介</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="article-main-card">
+        <div class="article-cover-banner" th:if="${article != null and article.coverPath != null and !#strings.contains(article.coverPath, 'default-cover.svg')}">
+          <img th:src="${cms.url(basePath, article.coverPath)}" th:alt="${article.title}">
+        </div>
+        <div id="cmsArticleContent" class="prose" th:if="${article != null}" th:utext="${cms.resolveContent(article.content, basePath)}">正文</div>
+        <div class="empty-state" th:if="${article == null}">请在后台为该单页栏目发布一篇文章以展示详细内容。</div>
+
+        <div class="attachments-box" th:if="${article != null and article.attachments != null and !article.attachments.isEmpty()}">
+          <h3 class="attachments-title">相关资料下载</h3>
+          <div class="attachment-item" th:each="att : ${article.attachments}">
+            <div>
+              <div class="attachment-name" th:text="${att.fileName}">附件</div>
+              <div class="attachment-meta" th:text="${att.fileSizeText}">0 KB</div>
+            </div>
+            <a class="btn-secondary" th:href="${cms.url(basePath, att.relPath)}" th:download="${att.fileName}">下载附件</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

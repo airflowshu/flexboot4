@@ -10,56 +10,49 @@ public interface CmsArticleService extends IExtendedService<CmsArticle> {
 
     /**
      * 分页查询文章列表（带权限过滤）
-     * 根据用户角色进行数据权限过滤：
-     * - 管理员(拥有cms:article:review权限)：查看所有文章
-     * - 普通用户：只能查看自己创建的文章
-     * @param searchDto 查询参数
-     * @return 分页结果
+     * - 管理员（超管或拥有 cms:article:review / cms:article:publish）：查看所有文章
+     * - 普通用户：只能查看自己创建的文章（create_by = userId）
      */
     Page<CmsArticle> pageWithPermissionFilter(SearchDto searchDto);
 
     /**
      * 提交文章审核
-     * @param articleId 文章ID
-     * @return 是否成功
      */
     boolean submitForReview(String articleId);
 
     /**
-     * 审核通过文章
-     * @param articleId 文章ID
-     * @param reviewComment 审核意见
-     * @return 是否成功
+     * 审核通过文章并发布
      */
     boolean approveArticle(String articleId, String reviewComment);
 
     /**
      * 驳回文章
-     * @param articleId 文章ID
-     * @param reviewComment 审核意见
-     * @return 是否成功
      */
     boolean rejectArticle(String articleId, String reviewComment);
 
     /**
+     * 直接发布文章（管理员权限）
+     */
+    boolean publishArticle(String articleId);
+
+    /**
+     * 下线已发布文章
+     */
+    boolean offlineArticle(String articleId);
+
+    /**
      * 增加文章浏览量
-     * @param articleId 文章ID
-     * @return 是否成功
      */
     @BumpTableVersion(CmsArticle.class)
     boolean incrementViewCount(String articleId);
 
     /**
      * 生成文章预览静态页
-     * @param articleId 文章ID
-     * @return 预览页相对 URL
      */
     String renderPreviewPage(String articleId);
 
     /**
      * 为已发布文章生成静态页
-     * @param articleId 文章ID
-     * @return 静态页相对 URL
      */
     String renderPublishedPage(String articleId);
 }

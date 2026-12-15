@@ -22,11 +22,11 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -84,9 +84,9 @@ public class UserSecurityEmailServiceImpl implements UserSecurityEmailService {
         String code = randomNumericCode(DEFAULT_EMAIL_CODE_LENGTH);
         String codeKey = bindCodeKey(user.getId(), email);
         String failKey = bindFailKey(user.getId(), email);
-        redisTemplate.opsForValue().set(codeKey, hashCode(email, code), DEFAULT_EMAIL_TTL_MINUTES, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(codeKey, hashCode(email, code), Duration.ofMinutes(DEFAULT_EMAIL_TTL_MINUTES));
         redisTemplate.delete(failKey);
-        redisTemplate.opsForValue().set(cooldownKey, "1", DEFAULT_EMAIL_COOLDOWN_SECONDS, TimeUnit.SECONDS);
+        redisTemplate.opsForValue().set(cooldownKey, "1", Duration.ofSeconds(DEFAULT_EMAIL_COOLDOWN_SECONDS));
 
         try {
             emailService.sendVerificationCodeEmail(email, code, DEFAULT_EMAIL_TTL_MINUTES);
@@ -168,7 +168,7 @@ public class UserSecurityEmailServiceImpl implements UserSecurityEmailService {
         String storedHash = redisTemplate.opsForValue().get(bindCodeKey(userId, email));
         if (storedHash == null || !storedHash.equals(hashCode(email, code.trim()))) {
             redisTemplate.opsForValue().increment(failKey);
-            redisTemplate.expire(failKey, DEFAULT_EMAIL_TTL_MINUTES, TimeUnit.MINUTES);
+            redisTemplate.expire(failKey, Duration.ofMinutes(DEFAULT_EMAIL_TTL_MINUTES));
             throw new IllegalStateException("验证码不正确或已过期");
         }
     }
@@ -189,7 +189,7 @@ public class UserSecurityEmailServiceImpl implements UserSecurityEmailService {
     private long incrementDailyCounter(String dailyKey) {
         Long value = redisTemplate.opsForValue().increment(dailyKey);
         if (value != null && value == 1L) {
-            redisTemplate.expire(dailyKey, MAX_DAILY_TTL_MINUTES, TimeUnit.MINUTES);
+            redisTemplate.expire(dailyKey, Duration.ofMinutes(MAX_DAILY_TTL_MINUTES));
         }
         return value == null ? 0L : value;
     }

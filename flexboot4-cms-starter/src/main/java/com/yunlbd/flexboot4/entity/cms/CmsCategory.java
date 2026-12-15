@@ -45,9 +45,14 @@ public class CmsCategory extends BaseEntity {
     @Schema(title = "状态：0-禁用，1-启用")
     private Integer status;
 
+    @Schema(title = "是否显示在导航")
+    private Boolean showInNav;
+
+    @Schema(title = "静态模板名：category.html / page.html")
+    private String templateName;
+
     @Schema(title = "封面文件对象", accessMode = Schema.AccessMode.READ_ONLY)
     @RelationOneToOne(selfField = "coverFileId", targetField = "id")
     @Column(ignore = true)
     private SysFile coverFile;
 }
-

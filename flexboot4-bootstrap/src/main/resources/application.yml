@@ -30,7 +30,7 @@ spring:
             enable: true
     default-encoding: UTF-8
   datasource:
-    url: ${DB_URL:jdbc:postgresql://192.168.11.104:5433/flexboot4}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/flexboot4}
     username: ${DB_USERNAME:flexboot4}
     password: ${DB_PASSWORD:flexboot4}
     driver-class-name: org.postgresql.Driver
@@ -52,12 +52,12 @@ mybatis-flex:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 minio:
-  endpoint: http://192.168.11.104:9000
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
   access-key: minioadmin
   secret-key: minioadmin
   bucket: flexboot4-files
   public-bucket: flexboot4-public
-  public-endpoint: ${MINIO_PUBLIC_ENDPOINT:${minio.endpoint}}
+  public-endpoint: ${MINIO_PUBLIC_ENDPOINT:${minio.endpoint}/${minio.public-bucket}}
   secure: false
 
 cms:
@@ -67,7 +67,7 @@ cms:
     template-name: ${CMS_RENDER_TEMPLATE:cms/article}
     auto-generate-on-approve: ${CMS_RENDER_AUTO_ON_APPROVE:true}
   template:
-    root-dir: ${CMS_TEMPLATE_ROOT_DIR:${user.dir}/webapp/html/web}
+    root-dir: ${CMS_TEMPLATE_ROOT_DIR:${cms.render.output-dir}/templates/default}
     asset-base-url: ${CMS_TEMPLATE_ASSET_BASE_URL:http://localhost:8080}
     publish-dir: ${CMS_TEMPLATE_PUBLISH_DIR:${cms.render.output-dir}/site-published}
 

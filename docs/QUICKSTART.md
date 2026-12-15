@@ -32,13 +32,13 @@ http://localhost:8080/scalar
 .\scripts\admin-smoke.ps1 -BaseUrl "http://localhost:8080" -Username admin -Password admin123 -Crud
 ```
 
-默认文件存储为本地磁盘，路径为 `${user.home}/flexboot4-files`。如需切换到 MinIO：
+`flexboot4-bootstrap` 默认启用 MinIO 双桶存储（私有桶 `flexboot4-files` + 公开桶 `flexboot4-public`，本地默认 `minio.public-endpoint` 为 `http://localhost:9000/flexboot4-public`）；如需切换回本地磁盘存储（路径 `${user.home}/flexboot4-files`）：
 
 ```powershell
-$env:FLEXBOOT4_FILE_STORAGE_TYPE="minio"
+$env:FLEXBOOT4_FILE_STORAGE_TYPE="local"
 ```
 
-MinIO 连接参数继续使用 `minio.endpoint`、`minio.access-key`、`minio.secret-key`、`minio.bucket` 等配置。
+MinIO 连接参数通过 `minio.endpoint`、`minio.access-key`、`minio.secret-key`、`minio.bucket`、`minio.public-bucket`、`minio.public-endpoint` 配置。详见 [Starter 架构](STARTER_ARCHITECTURE.md) 与 [CMS 建站与多主题](cms-module.md)。
 
 本地存储访问走短期签名 URL，不暴露静态目录。文件管理页通过 `/api/admin/file/{id}/access-url` 获取访问地址；头像和 CMS 文件应使用各自业务接口，避免依赖系统文件管理权限。
 
@@ -76,6 +76,7 @@ dependencies {
 ## 5. 继续阅读
 
 - [开发者指南](guide.md)
+- [CMS 建站与多主题](cms-module.md)
 - [Admin 认证与账号安全](admin-auth-security.md)
 - [模块文档索引](modules.md)
 - [Starter 架构](STARTER_ARCHITECTURE.md)

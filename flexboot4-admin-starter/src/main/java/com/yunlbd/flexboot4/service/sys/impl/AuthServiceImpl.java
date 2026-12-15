@@ -42,12 +42,12 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -149,16 +149,16 @@ public class AuthServiceImpl implements IAuthService {
         if (user == null) {
             log.info("SMS login code requested for unmatched phone: {}", maskPhone(phone));
             metricsRecorder.increment("flexboot4.auth.sms_code_skip", Map.of("reason", "user_not_found", "clientIp", clientIp));
-            redisTemplate.opsForValue().set(SMS_COOLDOWN_KEY_PREFIX + phone, "1", cooldownSeconds, TimeUnit.SECONDS);
+            redisTemplate.opsForValue().set(SMS_COOLDOWN_KEY_PREFIX + phone, "1", Duration.ofSeconds(cooldownSeconds));
             return SMS_SEND_SUCCESS_MSG;
         }
 
         String code = randomNumericCode(codeLength);
         String codeKey = SMS_CODE_KEY_PREFIX + phone;
         String failKey = SMS_FAIL_KEY_PREFIX + phone;
-        redisTemplate.opsForValue().set(codeKey, hashSmsCode(phone, code), DEFAULT_SMS_TTL_MINUTES, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(codeKey, hashSmsCode(phone, code), Duration.ofMinutes(DEFAULT_SMS_TTL_MINUTES));
         redisTemplate.delete(failKey);
-        redisTemplate.opsForValue().set(SMS_COOLDOWN_KEY_PREFIX + phone, "1", cooldownSeconds, TimeUnit.SECONDS);
+        redisTemplate.opsForValue().set(SMS_COOLDOWN_KEY_PREFIX + phone, "1", Duration.ofSeconds(cooldownSeconds));
 
         SmsMessageSender sender = smsMessageSenderProvider.getIfAvailable();
         if (sender == null) {
@@ -258,7 +258,7 @@ public class AuthServiceImpl implements IAuthService {
             return buildLoginResult(sysUser, userDetails, LOGIN_TYPE_PASSWORD, clientIp);
         } catch (Exception e) {
             redisTemplate.opsForValue().increment(limitKey);
-            redisTemplate.expire(limitKey, LOCK_TIME_MINUTES, TimeUnit.MINUTES);
+            redisTemplate.expire(limitKey, Duration.ofMinutes(LOCK_TIME_MINUTES));
             metricsRecorder.increment("flexboot4.auth.login_failed", Map.of(
                     "clientIp", clientIp,
                     "exception", e.getClass().getSimpleName()
@@ -357,7 +357,7 @@ public class AuthServiceImpl implements IAuthService {
         if (token != null) {
             long remainingTtl = jwtUtil.extractExpiration(token).getTime() - System.currentTimeMillis();
             if (remainingTtl > 0) {
-                redisTemplate.opsForValue().set(BLACKLIST_KEY_PREFIX + token, "revoked", remainingTtl, TimeUnit.MILLISECONDS);
+                redisTemplate.opsForValue().set(BLACKLIST_KEY_PREFIX + token, "revoked", Duration.ofMillis(remainingTtl));
             }
 
             String username = jwtUtil.extractUsername(token);
@@ -386,7 +386,7 @@ public class AuthServiceImpl implements IAuthService {
 
         long remainingTtl = jwtUtil.extractExpiration(token).getTime() - System.currentTimeMillis();
         if (remainingTtl > 0) {
-            redisTemplate.opsForValue().set(BLACKLIST_KEY_PREFIX + token, "revoked", remainingTtl, TimeUnit.MILLISECONDS);
+            redisTemplate.opsForValue().set(BLACKLIST_KEY_PREFIX + token, "revoked", Duration.ofMillis(remainingTtl));
         }
 
         SysUser fullUser = sysUserService.getOne(
@@ -517,7 +517,7 @@ public class AuthServiceImpl implements IAuthService {
         loginResp.setMfaRequired(true);
         loginResp.setMfaChallengeToken(challengeToken);
         loginResp.setMfaMethods(List.of("totp"));
-        loginResp.setExpiresIn(TimeUnit.MINUTES.toSeconds(MFA_CHALLENGE_TTL_MINUTES));
+        loginResp.setExpiresIn(Duration.ofMinutes(MFA_CHALLENGE_TTL_MINUTES).toSeconds());
         metricsRecorder.increment("flexboot4.auth.mfa_challenge_created", Map.of(
                 "clientIp", clientIp,
                 "loginType", loginType
@@ -547,8 +547,7 @@ public class AuthServiceImpl implements IAuthService {
             redisTemplate.opsForValue().set(
                     key,
                     objectMapper.writeValueAsString(challenge),
-                    MFA_CHALLENGE_TTL_MINUTES,
-                    TimeUnit.MINUTES
+                    Duration.ofMinutes(MFA_CHALLENGE_TTL_MINUTES)
             );
         } catch (JacksonException e) {
             throw new IllegalStateException("Failed to store MFA challenge", e);
@@ -587,7 +586,7 @@ public class AuthServiceImpl implements IAuthService {
         String storedHash = redisTemplate.opsForValue().get(codeKey);
         if (storedHash == null || !storedHash.equals(hashSmsCode(phone, code.trim()))) {
             redisTemplate.opsForValue().increment(failKey);
-            redisTemplate.expire(failKey, DEFAULT_SMS_TTL_MINUTES, TimeUnit.MINUTES);
+            redisTemplate.expire(failKey, Duration.ofMinutes(DEFAULT_SMS_TTL_MINUTES));
             throw new IllegalStateException(SMS_CODE_INVALID_MSG);
         }
     }
@@ -643,7 +642,7 @@ public class AuthServiceImpl implements IAuthService {
     private long incrementCounter(String key, long ttlMinutes) {
         Long value = redisTemplate.opsForValue().increment(key);
         if (value != null && value == 1L) {
-            redisTemplate.expire(key, ttlMinutes, TimeUnit.MINUTES);
+            redisTemplate.expire(key, Duration.ofMinutes(ttlMinutes));
         }
         return value == null ? 0L : value;
     }

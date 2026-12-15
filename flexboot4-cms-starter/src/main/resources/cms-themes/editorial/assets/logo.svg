@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 44" fill="none">
+  <rect x="2" y="4" width="36" height="36" rx="8" fill="#115e59"/>
+  <rect x="5.5" y="7.5" width="29" height="29" rx="5" stroke="#faf7f2" stroke-opacity="0.35" stroke-width="1.2"/>
+  <path d="M13 13h15v4H18v4h8v3.8h-8V31h-5V13z" fill="#faf7f2"/>
+  <circle cx="29" cy="29" r="2.8" fill="#d97706"/>
+  <text x="48" y="21" font-family="Georgia, 'Songti SC', 'STSong', serif" font-size="16" font-weight="700" fill="currentColor">FlexBoot4</text>
+  <text x="48" y="34" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="9.5" letter-spacing="1.6" fill="#78716c">EDITORIAL JOURNAL</text>
+</svg>

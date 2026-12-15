@@ -13,6 +13,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 public class CmsArticleListVO extends BaseAuditVO {
     private String title;
+    private String slug;
     private String categoryId;
     private String author;
     private String coverFileId;
@@ -28,6 +29,12 @@ public class CmsArticleListVO extends BaseAuditVO {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime reviewTime;
     private String reviewComment;
+    private Boolean isTop;
+    private Boolean isRecommend;
+    private String source;
+    private String seoKeywords;
+    private String seoDescription;
+    private String staticUrl;
     private Integer sortOrder;
     private CmsCategoryListVO category;
     private SysFileSimpleVO coverFile;

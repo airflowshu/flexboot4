@@ -65,9 +65,8 @@ mapper/{Entity}Mapper
 ### 3.1 Service 基础形态
 
 - `{Entity}Service` 继承 `IExtendedService<Entity>`。
-- `{Entity}ServiceImpl` 继承 `BaseServiceImpl<{Entity}Mapper, Entity>` 并实现 `{Entity}Service`。
-- `{Entity}ServiceImpl` 必须声明 `@Service` 和 `@CacheConfig(cacheNames = "...")`。
-- `cacheNames` 使用稳定、唯一、可读的业务名，例如 `sysUser`、`cmsArticle`、`mediaChannel`。
+- 默认业务表的 `{Entity}ServiceImpl` 继承 `BaseServiceImpl<{Entity}Mapper, Entity>`（**默认无缓存**，安全适用于高频写与事务表）并标注 `@Service`。
+- 读多写少的配置/元数据表继承 `CacheableBaseServiceImpl<{Entity}Mapper, Entity>`，并声明 `@Service` 与 `@CacheConfig(cacheNames = "...")`；`cacheNames` 使用稳定、唯一、可读的业务名，例如 `sysUser`、`cmsArticle`、`mediaChannel`。
 - Mapper 默认只继承 `BaseMapper<Entity>`，保持空接口：
 
 ```java
@@ -179,60 +178,62 @@ cms:article:review
 media:channel:play
 ```
 
-## 6. vben 菜单 SQL
+## 6. vben 菜单 SQL（Flyway 迁移）
 
-菜单生成应包含：
+菜单 SQL 放在模块 Flyway 迁移目录 `src/main/resources/db/flexboot4-migration/{module}/postgresql/V{ver}10__{module}_menu_data.sql`，并配套 `META-INF/flexboot4/flyway-module.properties`，包含：
 
-- catalog/menu 路由节点。
-- button 权限节点。
+- catalog/menu 路由节点（`component` 采用 `/{module}/{resource}/index` 风格，与前端包 `src/views` 一一对应）。
+- button 权限节点（`auth_code` 与后端 `@RequirePermission` 一致）。
 - vben meta 字段：`hideInMenu`、`hideInTab`、`hideInBreadcrumb`。
-- `authCode` 与权限码一致。
-- 根节点 `parent_id` 使用 `NULL`。
-- 布局组件使用前端 `layoutMap` 支持的值。
+- 根节点 `parent_id` 使用 `NULL`，布局组件使用前端 `layoutMap` 支持的值（如 `BasicLayout`、`IFrameView`）。
+- 可选业务模块只插 `sys_menu`，不强制写入 `sys_role_menu`。
+- 菜单图标**仅使用已离线打包的 4 套本地图标集**（`ant-design:*`、`carbon:*`、`lucide:*`、`mdi:*`）。
 
 button 节点不进入后端动态路由树，只进入权限码接口。
 
-## 7. 前端生成内容
+## 7. 前端生成内容（`packages/business/{module}-web`）
+
+前端业务代码放在独立 companion package `vue-vben-admin/packages/business/{module}-web/`（不写入宿主 `apps/web-antd/src/views`）：
 
 ```text
-api/{domain}/{resource}.ts
-views/{domain}/{resource}/list.vue
-views/{domain}/{resource}/{resource}-drawer.vue
+packages/business/{module}-web/
+  package.json
+  src/index.ts                             # defineFlexbootWebModule 导出 pages/componentKeys/locales
+  src/api/{domain}/{resource}.ts           # 经 @flexboot4/web-kit 的 useFlexbootRequestClient() 发起请求
+  src/locales/langs/{zh-CN,en-US}/{module}.json
+  src/views/{domain}/{resource}/index.vue
+  src/views/{domain}/{resource}/{resource}-drawer.vue
 ```
 
-前端应生成：
+前端应生成并遵守：
 
-- `CreateReq`
-- `UpdateReq`
-- `ListVO`
-- `DetailVO`
-- API client
-- vben 列表页
-- 表单抽屉或弹窗
-- 权限按钮
-- `SearchDto` 查询条件
-
-按钮权限码必须与后端一致，例如新增按钮使用 `sys:user:add`，不要使用 `sys:user:create`。
+- `CreateReq`、`UpdateReq`、`ListVO`、`DetailVO` 与 API client（严禁反向导入宿主 `#/`）
+- vben 列表页（`useVbenVxeGrid`）、表单抽屉/弹窗（`useVbenForm`）、`SearchDto` 查询条件与权限按钮
+- 按钮权限码必须与后端一致，例如新增按钮使用 `sys:user:add`，不要使用 `sys:user:create`
+- 纯离线约束：不引入任何公网 CDN/统计/外网头像；`IconPicker` 保持 `autoFetchApi: false`；图标仅用 `ant-design`/`carbon`/`lucide`/`mdi`
 
 ## 8. 架构测试契约
 
 生成后应满足：
 
-- 生产代码不出现 `extends BaseController`。
+- 生产代码不出现 `@Autowired`、不注入 `*Impl`、不出现 `extends BaseController`。
+- 可插拔业务 Starter 仅依赖 `:flexboot4-admin-kernel`，不直接依赖 `:flexboot4-admin-starter`。
 - 高风险模块不使用 `IdentityCrudMapper`。
 - DTO/VO 不出现 `@Table`、`@Column`、`@Relation*`。
 - Controller 不直接暴露 Entity 作为请求或响应契约。
 - 业务 Mapper 不新增注解 SQL：`@Select`、`@Update`、`@Insert`、`@Delete`。
-- ServiceImpl 内部标准 CRUD 不通过 `this.*` 或 `super.*` 绕过缓存代理。
-- 覆盖父类 CRUD 方法时保留缓存注解和 `@NonNull` 参数契约。
+- `CacheableBaseServiceImpl` 子类内部标准 CRUD 不通过 `this.*` 或 `super.*` 绕过缓存代理，覆盖父类 CRUD 方法时保留缓存注解和 `@NonNull` 参数契约。
 
 ## 9. 回归命令
 
-```powershell
-.\gradlew.bat compileJava test
-pnpm -F @vben/web-antd typecheck
-rg -n "@Select|@Update|@Insert|@Delete" -S -g "*.java"
-rg -n "super\.(getById|list|page|getOne|count|save|updateById|removeById|removeByIds|remove\(|update\()|this\.(save|saveBatch|updateById|removeById|remove\()" -S -g "*.java"
+```bash
+./gradlew compileJava test
+./gradlew :flexboot4-admin-starter:test --tests "com.yunlbd.flexboot4.architecture.StarterArchitectureRulesTest"
+./gradlew :flexboot4-bootstrap:bootJar -Pflexboot4.modules=admin,{module} -x test
+FLEXBOOT4_MODULES=admin,{module} pnpm --dir ../vue-vben-admin check:flexboot-routes
+pnpm --dir ../vue-vben-admin check:dep
+pnpm --dir ../vue-vben-admin -F @vben/web-antd run typecheck
+FLEXBOOT4_MODULES=admin,{module} pnpm --dir ../vue-vben-admin build:antd
 ```
 
 如扫描存在命中，应确认是否属于 `BaseServiceImpl` 内部实现、Controller 映射注解、或已说明的业务特例。

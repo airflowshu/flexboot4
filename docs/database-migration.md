@@ -64,11 +64,18 @@ V2000__sms4j_schema.sql
 V2010__sms4j_menu_data.sql
 V3000__cms_schema.sql
 V3010__cms_menu_data.sql
+V3020__cms_site_and_enhancements.sql
+V3030__cms_demo_data.sql
+V3040__cms_multi_theme.sql
 V4000__media_schema.sql
 V4010__media_menu_data.sql
 ```
 
-新增模块时先分配新的版本段；同一模块后续演进只在自己的版本段内递增。
+新增模块时先分配新的版本段（内置新模块从 `V5000` 起）；同一模块后续演进只在自己的版本段内递增。
+
+> **外部业务应用 SQL 版本号与增量启用提示**：
+> - 外部业务应用放在 `classpath:db/migration` 下的 SQL，如果引用了 `sys_user`、`sys_menu` 等 Admin 表（`V1000` 创建），版本号必须高于 `V1010`（建议从 `V10000__` 起步），不要使用 `V1__` 导致早于建表执行。
+> - 若数据库已执行过高版本脚本，后续再新增引入低版本段内置 Starter（例如已有 `V3000` CMS 后再追加 `V2000` SMS4J），需配置 `spring.flyway.out-of-order: true`（`application-docker.yml` 已默认开启）。
 
 ## 配置项
 

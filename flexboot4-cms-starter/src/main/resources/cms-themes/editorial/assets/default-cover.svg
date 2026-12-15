@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#f3ede3"/>
+  <rect x="36" y="36" width="1128" height="558" fill="#faf7f2" stroke="#d6cfc3" stroke-width="2"/>
+  <line x1="88" y1="128" x2="1112" y2="128" stroke="#115e59" stroke-width="2"/>
+  <line x1="88" y1="136" x2="1112" y2="136" stroke="#115e59" stroke-width="0.75" stroke-opacity="0.5"/>
+  <line x1="88" y1="502" x2="1112" y2="502" stroke="#d6cfc3" stroke-width="1.5"/>
+  <rect x="88" y="182" width="128" height="128" rx="14" fill="#115e59"/>
+  <path d="M126 212h54v14h-38v14h32v14h-32v28h-16v-70z" fill="#faf7f2"/>
+  <circle cx="182" cy="272" r="8" fill="#d97706"/>
+  <text x="256" y="242" font-family="Georgia, 'Songti SC', 'STSong', serif" font-size="44" font-weight="700" fill="#1c1917">人文期刊与深度专栏</text>
+  <text x="256" y="294" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" fill="#57534e">FlexBoot4 Editorial · 典雅衬线排版 · 纯离线静态出版</text>
+  <text x="88" y="476" font-family="Georgia, serif" font-size="18" letter-spacing="3" fill="#b45309">ISSUE NO. 01 · DIGITAL ARCHIVE</text>
+</svg>

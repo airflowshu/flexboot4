@@ -15,5 +15,7 @@ public class CmsCategoryListVO extends BaseAuditVO {
     private String coverFileId;
     private Integer sortOrder;
     private Integer status;
+    private Boolean showInNav;
+    private String templateName;
     private SysFileSimpleVO coverFile;
 }

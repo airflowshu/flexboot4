@@ -1,0 +1,10 @@
+{
+  "code": "editorial",
+  "name": "人文期刊杂志",
+  "description": "温润纸感米白底色搭配经典衬线排版、报刊刊头与编号导读专栏，适合企业内刊、深度专栏与内容出版门户。",
+  "accentColor": "#115e59",
+  "surfaceColor": "#faf7f2",
+  "darkDefault": false,
+  "tags": ["刊物专栏", "衬线排版", "纸墨质感"],
+  "author": "FlexBoot4"
+}

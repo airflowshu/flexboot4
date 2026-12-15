@@ -1,0 +1,10 @@
+{
+  "code": "tech-dark",
+  "name": "极客暗夜文档站",
+  "description": "默认深邃暗夜底色搭配青蓝霓虹描边、终端状态栏与高密度技术文档排版，适合研发门户、技术博客与架构文档中心。",
+  "accentColor": "#06b6d4",
+  "surfaceColor": "#090d16",
+  "darkDefault": true,
+  "tags": ["极客暗黑", "技术文档", "研发门户"],
+  "author": "FlexBoot4"
+}

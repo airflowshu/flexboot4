@@ -1,5 +1,6 @@
 package com.yunlbd.flexboot4.autoconfigure;
 
+import com.yunlbd.flexboot4.config.CmsDemoProperties;
 import com.yunlbd.flexboot4.config.CmsPageResourceConfig;
 import com.yunlbd.flexboot4.config.CmsRenderProperties;
 import com.yunlbd.flexboot4.config.CmsTemplateProperties;
@@ -13,7 +14,8 @@ import org.springframework.context.annotation.Import;
 @Import({
         CmsPageResourceConfig.class,
         CmsRenderProperties.class,
-        CmsTemplateProperties.class
+        CmsTemplateProperties.class,
+        CmsDemoProperties.class
 })
 @ComponentScan(
         basePackages = {

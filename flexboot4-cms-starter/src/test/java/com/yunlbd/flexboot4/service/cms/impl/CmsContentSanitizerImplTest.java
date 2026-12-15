@@ -23,5 +23,23 @@ class CmsContentSanitizerImplTest {
         Assertions.assertFalse(article.getContent().contains("<script>"));
         Assertions.assertTrue(article.getContent().contains("138****5678"));
     }
-}
 
+    @Test
+    void shouldPreserveRelativeMediaUrlsAndCodeBlockExamples() {
+        CmsArticle article = CmsArticle.builder()
+                .title("相对路径与代码块保留测试")
+                .content("""
+                        <p>正文图片：<img src="/api/public/cms/media/file-123" data-cms-file-id="file-123" alt="demo"></p>
+                        <p>公开桶图片：<img src="/public-files/1/files/demo.png" alt="pub"></p>
+                        <pre><code class="language-bash">git config user.email "dev@example.com"</code></pre>
+                        """)
+                .build();
+
+        sanitizer.sanitizeForPersistence(article);
+
+        Assertions.assertTrue(article.getContent().contains("/api/public/cms/media/file-123"));
+        Assertions.assertTrue(article.getContent().contains("data-cms-file-id=\"file-123\""));
+        Assertions.assertTrue(article.getContent().contains("/public-files/1/files/demo.png"));
+        Assertions.assertTrue(article.getContent().contains("dev@example.com"));
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "code": "default",
+  "name": "现代科技门户",
+  "description": "清新现代的企业级科技门户模板，支持亮/暗双色切换、Hero 数据看板、卡片网格与全文检索。",
+  "accentColor": "#2563eb",
+  "surfaceColor": "#f8fafc",
+  "darkDefault": false,
+  "tags": ["企业官网", "通用门户", "亮/暗双色"],
+  "author": "FlexBoot4"
+}

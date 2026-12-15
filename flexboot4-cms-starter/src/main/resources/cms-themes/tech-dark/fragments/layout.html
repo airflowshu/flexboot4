@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, description, keywords)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title != null ? title : site.siteName}">FlexBoot4 数字化门户</title>
+  <meta name="description" th:content="${description != null ? description : site.seoDescription}">
+  <meta name="keywords" th:content="${keywords != null ? keywords : site.seoKeywords}">
+  <link rel="icon" th:href="${cms.url(basePath, site.faviconUrl)}" type="image/svg+xml">
+  <link rel="stylesheet" th:href="${basePath + 'assets/site.css'}">
+  <style th:if="${site.themeColor != null and !#strings.isEmpty(site.themeColor)}">
+    :root { --brand: [[${site.themeColor}]]; }
+  </style>
+</head>
+<body>
+
+<div id="cmsReadingProgress" class="reading-progress"></div>
+
+<header th:fragment="header" class="site-header">
+  <div class="container header-inner">
+    <a class="brand" th:href="${basePath + 'index.html'}">
+      <img class="brand-logo" th:src="${cms.url(basePath, site.logoUrl)}" th:alt="${site.siteName}">
+      <span th:text="${site.siteName}">FlexBoot4</span>
+    </a>
+
+    <nav class="nav-menu" aria-label="主导航">
+      <div class="nav-item">
+        <a class="nav-link" th:classappend="${activeNavCode == 'home'} ? ' active' : ''"
+           th:href="${basePath + 'index.html'}">~/home</a>
+      </div>
+      <div class="nav-item" th:each="cat : ${navCategories}">
+        <a class="nav-link"
+           th:classappend="${activeNavCode == cat.categoryCode} ? ' active' : ''"
+           th:href="${cms.url(basePath, cat.relativePath)}">
+          <span th:text="${cat.categoryName}">栏目</span>
+          <span th:if="${cat.children != null and !cat.children.isEmpty()}" aria-hidden="true">▾</span>
+        </a>
+        <div class="nav-dropdown" th:if="${cat.children != null and !cat.children.isEmpty()}">
+          <a class="nav-dropdown-link"
+             th:each="child : ${cat.children}"
+             th:href="${cms.url(basePath, child.relativePath)}"
+             th:text="${child.categoryName}">子栏目</a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <a class="nav-link" th:classappend="${activeNavCode == 'tags'} ? ' active' : ''"
+           th:href="${basePath + 'tags/index.html'}">#tags</a>
+      </div>
+    </nav>
+
+    <div class="header-actions">
+      <a class="icon-btn" th:href="${basePath + 'search/index.html'}">/search</a>
+      <button id="cmsThemeToggle" type="button" class="icon-btn">浅色模式</button>
+      <button id="cmsMobileToggle" type="button" class="icon-btn mobile-toggle" aria-label="展开菜单">menu</button>
+    </div>
+  </div>
+
+  <div id="cmsMobileDrawer" class="mobile-drawer">
+    <a class="mobile-nav-link" th:href="${basePath + 'index.html'}">~/home</a>
+    <div th:each="cat : ${navCategories}">
+      <a class="mobile-nav-link" th:href="${cms.url(basePath, cat.relativePath)}" th:text="${cat.categoryName}">栏目</a>
+      <div class="mobile-sub-links" th:if="${cat.children != null and !cat.children.isEmpty()}">
+        <a class="mobile-sub-link" th:each="child : ${cat.children}"
+           th:href="${cms.url(basePath, child.relativePath)}" th:text="${child.categoryName}">子栏目</a>
+      </div>
+    </div>
+    <a class="mobile-nav-link" th:href="${basePath + 'tags/index.html'}">#tags</a>
+    <a class="mobile-nav-link" th:href="${basePath + 'search/index.html'}">/search</a>
+  </div>
+</header>
+
+<article th:fragment="articleCard(art)" class="article-card">
+  <a th:href="${cms.url(basePath, art.relativePath)}" class="card-cover-wrap">
+    <img class="card-cover" th:src="${cms.url(basePath, art.coverPath)}" th:alt="${art.title}">
+    <div class="card-badges">
+      <span class="badge badge-top" th:if="${art.top}">PINNED</span>
+      <span class="badge badge-recommend" th:if="${art.recommend}">PICK</span>
+    </div>
+  </a>
+  <div class="card-body">
+    <div class="card-meta-top">
+      <a class="badge badge-category" th:if="${art.category != null}"
+         th:href="${cms.url(basePath, art.category.relativePath)}"
+         th:text="${art.category.categoryCode}">docs</a>
+      <span th:text="${art.publishTimeText}">2026-12-15</span>
+    </div>
+    <h3 class="card-title">
+      <a th:href="${cms.url(basePath, art.relativePath)}" th:text="${art.title}">文档标题</a>
+    </h3>
+    <p class="card-summary" th:text="${art.summary}">文档摘要</p>
+    <div class="card-tags" th:if="${art.tags != null and !art.tags.isEmpty()}">
+      <a class="tag-chip" th:each="tag : ${art.tags}" th:href="${cms.url(basePath, tag.relativePath)}">
+        <span class="tag-dot" th:style="'background:' + (${tag.tagColor != null ? tag.tagColor : '#06b6d4'})"></span>
+        <span th:text="${tag.tagName}">标签</span>
+      </a>
+    </div>
+    <div class="card-footer">
+      <span th:text="${art.author != null and !#strings.isEmpty(art.author) ? art.author : 'core'}">author</span>
+      <span th:text="${art.readingMinutes} + 'm · ' + ${art.viewCount} + ' views'">3m</span>
+    </div>
+  </div>
+</article>
+
+<footer th:fragment="footer" class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:8px;">
+          <img class="brand-logo" th:src="${cms.url(basePath, site.logoUrl)}" th:alt="${site.siteName}">
+          <span th:text="${site.siteName}">FlexBoot4</span>
+        </div>
+        <p style="margin:0;font-size:13px;color:var(--text-secondary);" th:text="${site.siteSubtitle}">极客暗夜文档站</p>
+      </div>
+      <div th:each="group : ${site.footerGroups}">
+        <h4 class="footer-col-title" th:text="${group.title}">Links</h4>
+        <ul class="footer-links">
+          <li th:each="link : ${group.links}">
+            <a th:href="${cms.url(basePath, link.url)}" th:text="${link.label}">Link</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span th:text="${site.copyright}">Copyright © 2026</span>
+      <span>
+        <span th:if="${site.icpNumber != null and !#strings.isEmpty(site.icpNumber)}" th:text="${site.icpNumber}"></span>
+        <span th:if="${siteStats.publishedAt != null}" th:text="' · theme=tech-dark · built_at=' + ${siteStats.publishedAt}"></span>
+      </span>
+    </div>
+  </div>
+  <script th:src="${basePath + 'assets/site.js'}"></script>
+</footer>
+
+</body>
+</html>

@@ -1,5 +1,6 @@
 package com.yunlbd.flexboot4.storage;
 
+import com.yunlbd.flexboot4.config.FileStorageProperties;
 import com.yunlbd.flexboot4.config.MinioProperties;
 import com.yunlbd.flexboot4.file.*;
 import io.minio.*;
@@ -22,10 +23,17 @@ public class MinioFileStorage implements FileStorage {
 
     private final MinioClient minioClient;
     private final MinioProperties properties;
+    private final FileStorageProperties fileStorageProperties;
+    private final FileAccessTokenService tokenService;
 
-    public MinioFileStorage(MinioClient minioClient, MinioProperties properties) {
+    public MinioFileStorage(MinioClient minioClient,
+                            MinioProperties properties,
+                            FileStorageProperties fileStorageProperties,
+                            FileAccessTokenService tokenService) {
         this.minioClient = minioClient;
         this.properties = properties;
+        this.fileStorageProperties = fileStorageProperties;
+        this.tokenService = tokenService;
     }
 
     @Override
@@ -61,8 +69,8 @@ public class MinioFileStorage implements FileStorage {
         }
         boolean isPublic = isPublic(meta);
         String bucket = resolveBucket(meta);
-        String endpoint = isPublic && properties.publicEndpoint() != null && !properties.publicEndpoint().isBlank()
-                ? properties.publicEndpoint()
+        String endpoint = isPublic && hasPublicEndpoint()
+                ? resolvePublicBaseUrl(bucket)
                 : properties.endpoint();
         FileLocation location = new FileLocation(StorageType.MINIO, bucket, objectKey, null, endpoint);
         return new FileObject(
@@ -111,7 +119,56 @@ public class MinioFileStorage implements FileStorage {
 
     private boolean isPublic(FileObject meta) {
         String bizType = meta.bizType();
-        return "sys_user_avatar".equals(bizType);
+        if (bizType == null || bizType.isBlank()) {
+            return false;
+        }
+        String normalized = bizType.trim();
+        return properties.effectivePublicBizTypes().stream()
+                .anyMatch(allowed -> allowed.equalsIgnoreCase(normalized));
+    }
+
+    private boolean isStoredInPublicBucket(FileLocation location) {
+        String publicBucket = properties.publicBucket();
+        return location != null
+                && publicBucket != null
+                && !publicBucket.isBlank()
+                && publicBucket.equals(location.bucket());
+    }
+
+    private boolean hasPublicEndpoint() {
+        return properties.publicEndpoint() != null && !properties.publicEndpoint().isBlank();
+    }
+
+    private String resolvePublicBaseUrl(String bucket) {
+        String base = trimTrailingSlash(properties.publicEndpoint());
+        String rawEndpoint = trimTrailingSlash(properties.endpoint());
+        String normalizedBucket = bucket == null ? "" : bucket.trim();
+        if (!normalizedBucket.isEmpty()
+                && !rawEndpoint.isEmpty()
+                && base.equalsIgnoreCase(rawEndpoint)) {
+            return base + "/" + normalizedBucket;
+        }
+        return base;
+    }
+
+    private String trimTrailingSlash(String value) {
+        if (value == null) {
+            return "";
+        }
+        String trimmed = value.trim();
+        while (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        return trimmed;
+    }
+
+    private String buildPublicUrl(FileLocation location) {
+        String base = resolvePublicBaseUrl(location.bucket());
+        String objectKey = location.objectKey() == null ? "" : location.objectKey().trim();
+        while (objectKey.startsWith("/")) {
+            objectKey = objectKey.substring(1);
+        }
+        return base + "/" + objectKey;
     }
 
     private String resolveBucket(FileObject meta) {
@@ -148,8 +205,14 @@ public class MinioFileStorage implements FileStorage {
 
     @Override
     public FileAccessDescriptor generateAccessUrl(FileObject fileObject, Duration ttl, boolean attachment) {
+        FileLocation location = fileObject.location();
+        if (!attachment && isStoredInPublicBucket(location) && hasPublicEndpoint()) {
+            return new FileAccessDescriptor(buildPublicUrl(location), null, "inline", null);
+        }
+        if ("proxy".equalsIgnoreCase(fileStorageProperties.getAccessMode())) {
+            return SignedFileAccessUrlBuilder.build(fileStorageProperties, tokenService, fileObject, ttl, attachment);
+        }
         try {
-            FileLocation location = fileObject.location();
             GetPresignedObjectUrlArgs args = GetPresignedObjectUrlArgs.builder()
                     .bucket(location.bucket())
                     .object(location.objectKey())

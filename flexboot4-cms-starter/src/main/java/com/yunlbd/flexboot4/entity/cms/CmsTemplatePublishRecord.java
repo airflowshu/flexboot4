@@ -24,6 +24,12 @@ public class CmsTemplatePublishRecord extends BaseEntity {
     @Schema(title = "发布名称")
     private String publishName;
 
+    @Schema(title = "发布模式：SITE_BUILD / TEMPLATE_COPY")
+    private String publishMode;
+
+    @Schema(title = "发布使用的主题编码")
+    private String themeCode;
+
     @Schema(title = "模板根目录")
     private String templateRootDir;
 
@@ -41,6 +47,15 @@ public class CmsTemplatePublishRecord extends BaseEntity {
 
     @Schema(title = "发布文件数")
     private Integer fileCount;
+
+    @Schema(title = "发布文章数")
+    private Integer articleCount;
+
+    @Schema(title = "发布栏目数")
+    private Integer categoryCount;
+
+    @Schema(title = "耗时（毫秒）")
+    private Long durationMs;
 
     @Schema(title = "发布状态：SUCCESS/FAILED")
     private String status;

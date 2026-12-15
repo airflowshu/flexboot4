@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 44" fill="none">
+  <rect x="2" y="4" width="36" height="36" rx="10" fill="#0f172a" stroke="#06b6d4" stroke-width="1.8"/>
+  <path d="M11 16l7 6-7 6" stroke="#06b6d4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 28h9" stroke="#818cf8" stroke-width="2.8" stroke-linecap="round"/>
+  <text x="48" y="21" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15.5" font-weight="700" fill="currentColor">FlexBoot4://</text>
+  <text x="48" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" letter-spacing="1.2" fill="#22d3ee">TECH DOCS ENGINE</text>
+</svg>

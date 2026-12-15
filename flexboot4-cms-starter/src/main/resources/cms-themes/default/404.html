@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main">
+  <section class="section" style="padding-top: 72px;">
+    <div class="container">
+      <div class="empty-state" style="padding: 72px 24px;">
+        <h1 style="margin: 0 0 10px; font-size: 48px; color: var(--brand);">404</h1>
+        <p style="margin: 0 0 24px; font-size: 16px;">抱歉，您访问的静态页面不存在或已被下线。</p>
+        <a class="btn-primary" th:href="${basePath + 'index.html'}">返回网站首页</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

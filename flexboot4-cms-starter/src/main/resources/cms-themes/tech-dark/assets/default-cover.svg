@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="tdBg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050810"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#162038"/>
+    </linearGradient>
+    <radialGradient id="tdGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(930 140) rotate(125) scale(520)">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#tdBg)"/>
+  <rect width="1200" height="630" fill="url(#tdGlow)"/>
+  <g opacity="0.18" stroke="#38bdf8" stroke-width="1">
+    <path d="M0 105H1200M0 210H1200M0 315H1200M0 420H1200M0 525H1200"/>
+    <path d="M150 0V630M300 0V630M450 0V630M600 0V630M750 0V630M900 0V630M1050 0V630"/>
+  </g>
+  <rect x="96" y="136" width="1008" height="358" rx="18" fill="#090d16" fill-opacity="0.82" stroke="#1e293b" stroke-width="2"/>
+  <circle cx="136" cy="176" r="7" fill="#ef4444"/>
+  <circle cx="160" cy="176" r="7" fill="#f59e0b"/>
+  <circle cx="184" cy="176" r="7" fill="#10b981"/>
+  <text x="136" y="275" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="40" font-weight="700" fill="#e2e8f0">&gt; FlexBoot4 Tech Docs_</text>
+  <text x="136" y="335" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" fill="#94a3b8">极客暗夜文档站 · 高对比度代码阅读 · 纯静态离线交付</text>
+  <text x="136" y="425" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#22d3ee">status: READY · mode: STATIC_SSG · network: OFFLINE_SAFE</text>
+</svg>

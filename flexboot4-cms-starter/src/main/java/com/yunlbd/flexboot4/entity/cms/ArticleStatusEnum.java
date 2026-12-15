@@ -22,6 +22,10 @@ public enum ArticleStatusEnum {
     /**
      * 已驳回
      */
-    REJECTED
-}
+    REJECTED,
 
+    /**
+     * 已下线
+     */
+    OFFLINE
+}

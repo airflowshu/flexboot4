@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main">
+  <section class="section" style="padding-top: 68px;">
+    <div class="container">
+      <div class="empty-state" style="padding: 68px 24px;">
+        <h1 style="margin: 0 0 10px; font-family: var(--font-mono); font-size: 48px; color: var(--brand);">ERR_404</h1>
+        <p style="margin: 0 0 24px; font-size: 15.5px;">请求路径不存在或内容已下线。</p>
+        <a class="btn-primary" th:href="${basePath + 'index.html'}">cd ~/home</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

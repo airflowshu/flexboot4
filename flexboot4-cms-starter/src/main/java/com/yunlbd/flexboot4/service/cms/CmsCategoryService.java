@@ -5,4 +5,3 @@ import com.yunlbd.flexboot4.service.sys.IExtendedService;
 
 public interface CmsCategoryService extends IExtendedService<CmsCategory> {
 }
-

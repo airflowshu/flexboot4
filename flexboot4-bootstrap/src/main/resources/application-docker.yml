@@ -1,0 +1,58 @@
+# Docker Compose 生产/集成部署配置（通过 SPRING_PROFILES_ACTIVE=docker 启用）
+server:
+  # 识别 Nginx 透传的 X-Forwarded-* 头，确保签名文件访问地址与外部访问协议/域名一致
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/flexboot4}
+    username: ${DB_USERNAME:flexboot4}
+    password: ${DB_PASSWORD:flexboot4}
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  flyway:
+    # 允许后续增量开启低版本段 Starter（如已有 V3000 后再启用 V2000）
+    out-of-order: ${SPRING_FLYWAY_OUT_OF_ORDER:true}
+
+jwt:
+  secret: ${JWT_SECRET:thisIsASecretKeyThatIsLongEnoughForHmacSha256SecurityRequirement}
+
+flexboot4:
+  file-storage:
+    type: ${FLEXBOOT4_FILE_STORAGE_TYPE:minio}
+    access-mode: ${FLEXBOOT4_FILE_STORAGE_ACCESS_MODE:proxy}
+    local:
+      root-dir: ${FLEXBOOT4_LOCAL_STORAGE_ROOT:/data/flexboot4/files}
+  security:
+    mfa-secret-key: ${FLEXBOOT4_SECURITY_MFA_SECRET_KEY:${JWT_SECRET:thisIsASecretKeyThatIsLongEnoughForHmacSha256SecurityRequirement}}
+
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://minio:9000}
+  access-key: ${MINIO_ACCESS_KEY:minioadmin}
+  secret-key: ${MINIO_SECRET_KEY:minioadmin123}
+  bucket: ${MINIO_BUCKET:flexboot4-files}
+  # 可选公开桶：留空则为纯私有桶模式；配置如 flexboot4-public 后自动创建并开放只读策略
+  public-bucket: ${MINIO_PUBLIC_BUCKET:}
+  # 可选公开桶对外访问前缀（如配合前端 Nginx 只读反代 /public-files 或外部 CDN 域名）
+  public-endpoint: ${MINIO_PUBLIC_ENDPOINT:}
+  # 允许写入公开桶的 bizType 列表（仅当 public-bucket 非空时生效）
+  public-biz-types: ${MINIO_PUBLIC_BIZ_TYPES:sys_user_avatar,cms}
+  secure: ${MINIO_SECURE:false}
+
+cms:
+  render:
+    output-dir: ${CMS_RENDER_OUTPUT_DIR:/data/flexboot4/cms-pages}
+  template:
+    root-dir: ${CMS_TEMPLATE_ROOT_DIR:${cms.render.output-dir}/templates/default}
+    asset-base-url: ${CMS_TEMPLATE_ASSET_BASE_URL:}
+
+media:
+  enabled: ${MEDIA_ENABLED:false}
+  runtime-check-enabled: ${MEDIA_RUNTIME_CHECK_ENABLED:false}
+
+mybatis-flex:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl

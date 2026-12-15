@@ -29,7 +29,7 @@
 
 | 模块 | 定位 | 文档 |
 | --- | --- | --- |
-| `flexboot4-cms-starter` | CMS 栏目、文章、模板、静态发布 | [CMS README](https://github.com/airflowshu/flexboot4/blob/master/flexboot4-cms-starter/README.md) |
+| `flexboot4-cms-starter` | CMS 站点配置、栏目文章、多主题模板、静态发布与初始化示例数据 | [CMS 建站与多主题](cms-module.md) / [CMS README](https://github.com/airflowshu/flexboot4/blob/master/flexboot4-cms-starter/README.md) |
 | `flexboot4-media-starter` | ZLMediaKit、GB28181、设备通道、分屏、国标级联 | [Media README](https://github.com/airflowshu/flexboot4/blob/master/flexboot4-media-starter/README.md) |
 | `flexboot4-sms4j-starter` | sms4j 厂商配置、动态刷新、短信能力 | [SMS4J Starter](https://github.com/airflowshu/flexboot4/blob/master/flexboot4-sms4j-starter/SMS4J_STARTER.md) |
 
@@ -44,9 +44,9 @@ Media 专项文档：
 | --- | --- | --- |
 | `flexboot4-bootstrap` | 聚合所有 starter 的本仓库联调应用 | [开发者指南](guide.md) |
 
-## 前端 Companion Package
+## 前端 Companion Package 与前后端模块联动
 
-前端与后端 starter 保持同样的模块边界。`flexboot-web/vue-vben-admin/apps/web-antd` 只作为宿主壳，保留登录、布局、请求、权限指令、路由守卫、菜单拉取、fallback 与通用组件适配；业务页面、业务 API 与模块语言包放在对应的 `packages/business/*` 包中。
+前端与后端 starter 保持同样的模块边界。`vue-vben-admin/apps/web-antd` 只作为宿主壳，保留登录、布局、请求、权限指令、路由守卫、菜单拉取、fallback 与通用组件适配；业务页面、业务 API 与模块语言包放在对应的 `packages/business/*` 包中。
 
 | 后端 starter | 前端 companion package | 前端包目录 |
 | --- | --- | --- |
@@ -55,16 +55,34 @@ Media 专项文档：
 | `flexboot4-media-starter` | `@flexboot4/media-web` | `packages/business/media-web` |
 | `flexboot4-sms4j-starter` | `@flexboot4/sms4j-web` | `packages/business/sms4j-web` |
 
-新项目选择后端能力时，需要同时声明对应前端包，并在宿主的 `apps/web-antd/src/modules/enabled.ts` 中注册启用。第一版采用 pnpm workspace 编译期集成，不做运行时远程加载。
+当前已支持通过 **`FLEXBOOT4_MODULES` 单一环境变量**（默认 `admin,cms,media,sms4j`，`admin` 必选自动包含）在编译与 Docker Compose 构建期同时驱动前后端模块裁剪：
 
-前端模块契约：
+- 后端 `flexboot4-bootstrap/build.gradle.kts` 读取 `-Pflexboot4.modules` / `FLEXBOOT4_MODULES` 按需装配 Starter，并由 Flyway 自动联动对应 SQL 迁移；
+- 前端 `apps/web-antd/vite.config.ts` 读取 `VITE_ENABLED_MODULES` / `FLEXBOOT4_MODULES`，构建期动态改写 `apps/web-antd/src/modules/enabled.ts`（模块注册表位于 `apps/web-antd/src/modules/registry.ts`），未启用模块及其重型依赖不会进入最终产物；
+- 宿主内默认 `enabled.ts` 保留全量静态导入，用于 `vue-tsc`、`eslint` 与 `pnpm check:dep` 静态校验；仍采用 pnpm workspace 编译期集成，不做运行时远程加载。
 
-- 后端 `menu_data.sql` 的 `component` 字段保持 `/module/page/index` 风格。
+前端模块与离线契约：
+
+- 后端 Flyway 菜单脚本（`V*__*_menu_data.sql`）的 `component` 字段保持 `/module/page/index` 风格。
 - 前端业务包通过 `@flexboot4/web-kit` 暴露 `pages`、`componentKeys`、`locales` 和可选 `install`。
 - 宿主合并核心页面与 enabled modules 的页面映射后解析动态路由。
 - 菜单管理的组件候选项来自当前 enabled modules，避免配置未集成模块的页面。
 - 业务包 API 通过 `useFlexbootRequestClient()` 取得宿主注入的 request client，不反向依赖宿主 `#/api/request`。
-- 后端菜单与前端页面的契约通过前端仓库 `pnpm check:flexboot-routes` 校验。
+- **纯离线零外网约束**：前端图标仅允许使用已离线打包的 `ant-design`、`carbon`、`lucide`、`mdi` 4 套本地图标集（`bootstrap.ts` 已禁用 Iconify 远端回源，`IconPicker` 保持 `autoFetchApi: false`），禁止引入任何外部 CDN/统计脚本。
+- 后端菜单与前端页面的契约通过前端仓库 `pnpm check:flexboot-routes` 校验（自动解析各 Starter 的 `META-INF/flexboot4/flyway-module.properties` 并支持按 `FLEXBOOT4_MODULES` 过滤）。
+
+### 新增可插拔业务模块登记清单
+
+新增模块 `<module>` 时需同步登记以下 8 处：
+
+1. `flexboot4/settings.gradle.kts`
+2. `flexboot4/flexboot4-bom/build.gradle.kts`
+3. `flexboot4/flexboot4-bootstrap/build.gradle.kts`
+4. `flexboot4/Dockerfile`
+5. `vue-vben-admin/apps/web-antd/package.json`
+6. `vue-vben-admin/apps/web-antd/src/modules/registry.ts` 与 `enabled.ts`
+7. `vue-vben-admin/scripts/check-flexboot-route-contract.mjs`
+8. 工作区根目录 `docker-compose.yml`、`.env.example`、`DEPLOY.md`
 
 ## SQL 与初始化
 

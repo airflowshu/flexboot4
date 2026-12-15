@@ -1,8 +1,11 @@
 package com.yunlbd.flexboot4.service.cms.impl;
 
+import com.yunlbd.flexboot4.common.exception.BusinessException;
 import com.yunlbd.flexboot4.config.CmsRenderProperties;
 import com.yunlbd.flexboot4.config.CmsTemplateProperties;
+import com.yunlbd.flexboot4.entity.cms.CmsSite;
 import com.yunlbd.flexboot4.entity.cms.CmsTemplatePublishRecord;
+import com.yunlbd.flexboot4.service.cms.CmsSiteService;
 import com.yunlbd.flexboot4.service.cms.CmsTemplatePublishRecordService;
 import com.yunlbd.flexboot4.service.cms.CmsTemplateService;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.springframework.beans.factory.ObjectProvider;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -34,10 +38,12 @@ class CmsTemplateServiceImplTest {
     private Path templateRootDir;
     private Path outputRootDir;
     private Path publishRootDir;
+    private CmsSiteService siteService;
     private CmsTemplateServiceImpl cmsTemplateService;
     private CmsTemplatePublishRecordService publishRecordService;
 
     @BeforeEach
+    @SuppressWarnings("unchecked")
     void setUp() throws Exception {
         templateRootDir = tempDir.resolve("webapp/html/web");
         outputRootDir = tempDir.resolve("cms-output");
@@ -50,6 +56,7 @@ class CmsTemplateServiceImplTest {
         cmsTemplateProperties.setRootDir(templateRootDir.toString());
         cmsTemplateProperties.setAssetBaseUrl("https://assets.example.com");
         cmsTemplateProperties.setPublishDir(publishRootDir.toString());
+        cmsTemplateProperties.setAutoInitDefaultTheme(false);
 
         CmsRenderProperties cmsRenderProperties = new CmsRenderProperties();
         cmsRenderProperties.setOutputDir(outputRootDir.toString());
@@ -64,7 +71,12 @@ class CmsTemplateServiceImplTest {
             return true;
         });
 
-        cmsTemplateService = new CmsTemplateServiceImpl(cmsTemplateProperties, cmsRenderProperties, publishRecordService);
+        siteService = Mockito.mock(CmsSiteService.class);
+        when(siteService.getOrCreateDefaultSite()).thenReturn(CmsSite.builder().id("cms_site_default").activeTheme("default").build());
+        ObjectProvider<CmsSiteService> siteProvider = Mockito.mock(ObjectProvider.class);
+        when(siteProvider.getIfAvailable()).thenReturn(siteService);
+
+        cmsTemplateService = new CmsTemplateServiceImpl(cmsTemplateProperties, cmsRenderProperties, publishRecordService, null, siteProvider);
     }
 
     @Test
@@ -99,13 +111,19 @@ class CmsTemplateServiceImplTest {
     }
 
     @Test
-    void shouldSaveHtmlFileAndRejectIllegalPath() throws Exception {
+    void shouldSaveCreateDeleteAllowedFilesAndRejectIllegalPath() throws Exception {
         Files.writeString(templateRootDir.resolve("index.html"), "<html><body>old</body></html>", StandardCharsets.UTF_8);
         Files.writeString(templateRootDir.resolve("note.txt"), "plain text", StandardCharsets.UTF_8);
 
         assertTrue(cmsTemplateService.saveTemplateFile("index.html", "<html><body>new</body></html>"));
         assertTrue(Files.readString(templateRootDir.resolve("index.html"), StandardCharsets.UTF_8).contains("new"));
 
+        assertTrue(cmsTemplateService.createTemplateFile("assets/custom.css", "body { color: red; }"));
+        assertTrue(Files.exists(templateRootDir.resolve("assets/custom.css")));
+        assertTrue(cmsTemplateService.deleteTemplateFile("assets/custom.css"));
+        assertFalse(Files.exists(templateRootDir.resolve("assets/custom.css")));
+
+        assertThrows(BusinessException.class, () -> cmsTemplateService.deleteTemplateFile("index.html"));
         assertThrows(IllegalArgumentException.class, () -> cmsTemplateService.getTemplateFile("../secret.html"));
         assertThrows(IllegalArgumentException.class, () -> cmsTemplateService.getTemplateFile("note.txt"));
     }
@@ -136,5 +154,56 @@ class CmsTemplateServiceImplTest {
         assertEquals("SUCCESS", saved.getStatus());
         assertEquals(2, saved.getFileCount());
         assertFalse(saved.getZipFilePath().isBlank());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldManageMultipleThemesCloneActivateAndProtectBuiltins() throws Exception {
+        Path themesBase = tempDir.resolve("multi-themes");
+        Path defaultDir = themesBase.resolve("default");
+        Files.createDirectories(defaultDir);
+        Files.writeString(defaultDir.resolve("index.html"), "<html><body>default</body></html>", StandardCharsets.UTF_8);
+        Files.writeString(defaultDir.resolve("theme.json"), "{\"code\":\"default\",\"name\":\"默认主题\"}", StandardCharsets.UTF_8);
+
+        CmsTemplateProperties props = new CmsTemplateProperties();
+        props.setRootDir(defaultDir.toString());
+        props.setThemesDir(themesBase.toString());
+        props.setPublishDir(publishRootDir.toString());
+        props.setAutoInitDefaultTheme(false);
+
+        CmsRenderProperties renderProps = new CmsRenderProperties();
+        renderProps.setOutputDir(outputRootDir.toString());
+        renderProps.setUrlPrefix("/static/cms-pages");
+
+        ObjectProvider<CmsSiteService> siteProvider = Mockito.mock(ObjectProvider.class);
+        when(siteProvider.getIfAvailable()).thenReturn(siteService);
+
+        CmsTemplateServiceImpl multiService = new CmsTemplateServiceImpl(props, renderProps, publishRecordService, null, siteProvider);
+
+        List<CmsTemplateService.ThemeSummary> initial = multiService.listThemes();
+        assertEquals(1, initial.size());
+        assertTrue(initial.getFirst().active());
+        assertTrue(initial.getFirst().builtin());
+
+        CmsTemplateService.ThemeSummary created = multiService.createTheme("custom-brand", "品牌定制版", "测试克隆", "default");
+        assertEquals("custom-brand", created.code());
+        assertEquals("品牌定制版", created.name());
+        assertFalse(created.builtin());
+        assertTrue(Files.exists(themesBase.resolve("custom-brand/index.html")));
+        assertTrue(Files.readString(themesBase.resolve("custom-brand/theme.json")).contains("品牌定制版"));
+
+        assertThrows(BusinessException.class, () -> multiService.createTheme("default", "冲突", "", "default"));
+        assertThrows(BusinessException.class, () -> multiService.createTheme("bad/code", "非法", "", "default"));
+        assertThrows(BusinessException.class, () -> multiService.deleteTheme("default"));
+
+        multiService.activateTheme("custom-brand", false);
+        verify(siteService).updateActiveTheme("custom-brand");
+
+        when(siteService.getOrCreateDefaultSite()).thenReturn(CmsSite.builder().id("cms_site_default").activeTheme("custom-brand").build());
+        assertThrows(BusinessException.class, () -> multiService.deleteTheme("custom-brand"));
+
+        when(siteService.getOrCreateDefaultSite()).thenReturn(CmsSite.builder().id("cms_site_default").activeTheme("default").build());
+        assertTrue(multiService.deleteTheme("custom-brand"));
+        assertFalse(Files.exists(themesBase.resolve("custom-brand")));
     }
 }

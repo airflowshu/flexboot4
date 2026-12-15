@@ -33,13 +33,13 @@ import org.springframework.web.util.UriComponentsBuilder;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -421,7 +421,7 @@ public class SocialAuthServiceImpl implements SocialAuthService {
 
     private void setJson(String key, Object payload, long ttlMinutes) {
         try {
-            redisTemplate.opsForValue().set(key, objectMapper.writeValueAsString(payload), ttlMinutes, TimeUnit.MINUTES);
+            redisTemplate.opsForValue().set(key, objectMapper.writeValueAsString(payload), Duration.ofMinutes(ttlMinutes));
         } catch (JacksonException e) {
             throw new IllegalStateException("OAuth 状态写入失败", e);
         }

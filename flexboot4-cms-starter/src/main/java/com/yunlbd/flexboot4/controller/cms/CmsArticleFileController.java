@@ -23,10 +23,13 @@ public class CmsArticleFileController extends EntityCrudController<CmsArticleFil
         super(service, CmsArticleFile.class, CmsArticleFileListVO.class, CmsArticleFileDetailVO.class);
     }
 
+    @Override
+    public String permissionPrefix() {
+        return "cms:article:file";
+    }
 
     @Override
     public Class<CmsArticleFile> getEntityClass() {
         return CmsArticleFile.class;
     }
 }
-

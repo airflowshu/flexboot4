@@ -9,6 +9,8 @@ public class FileStorageProperties {
 
     private String type = "local";
 
+    private String accessMode = "direct";
+
     private Local local = new Local();
 
     private String accessTokenSecret = "thisIsASecretKeyThatIsLongEnoughForHmacSha256SecurityRequirement";
@@ -21,6 +23,14 @@ public class FileStorageProperties {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getAccessMode() {
+        return accessMode;
+    }
+
+    public void setAccessMode(String accessMode) {
+        this.accessMode = accessMode;
     }
 
     public Local getLocal() {

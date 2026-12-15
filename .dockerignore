@@ -1,0 +1,11 @@
+.git
+.gradle
+.idea
+.vscode
+.agents
+**/build
+docs
+scripts
+*.log
+*.iml
+.DS_Store

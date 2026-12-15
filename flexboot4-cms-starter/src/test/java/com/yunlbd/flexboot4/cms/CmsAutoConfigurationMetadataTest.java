@@ -31,6 +31,16 @@ class CmsAutoConfigurationMetadataTest {
         assertThat(resourceAsString("/db/flexboot4-migration/cms/postgresql/V3010__cms_menu_data.sql"))
                 .contains("cms_menu_root")
                 .contains("cms:article:list");
+        assertThat(resourceAsString("/db/flexboot4-migration/cms/postgresql/V3020__cms_site_and_enhancements.sql"))
+                .contains("CREATE TABLE IF NOT EXISTS cms_site")
+                .contains("cms_article_status")
+                .contains("cms_menu_site");
+        assertThat(resourceAsString("/db/flexboot4-migration/cms/postgresql/V3030__cms_demo_data.sql"))
+                .contains("cms_site_default")
+                .contains("cms_art_001");
+        assertThat(resourceAsString("/cms-themes/default/index.html"))
+                .contains("fragments/layout")
+                .contains("latestArticles");
     }
 
     private static String resourceAsString(String path) throws IOException {

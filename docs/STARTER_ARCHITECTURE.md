@@ -30,7 +30,12 @@ flexboot4 采用 **Starter 架构**，清晰分离了库模块与内部聚合应
 
 ### 内部聚合应用模块
 
-- **flexboot4-bootstrap**: 仅用于本仓库内部开发联调，不作为 Maven artifact 发布。
+- **flexboot4-bootstrap**: 用于本仓库内部开发联调与根目录 `docker-compose.yml` 一键组装部署，不作为 Maven artifact 发布。支持通过 `-Pflexboot4.modules` 或 `FLEXBOOT4_MODULES` 按需装配 Starter。
+
+### 依赖层级约定（请区分两种角色）
+
+1. **可插拔业务 Starter 模块（如 `cms` / `media` / `sms4j` 或自研 `flexboot4-<module>-starter`）**：只依赖 `flexboot4-admin-kernel` 与自身三方库，**严禁直接依赖 `flexboot4-admin-starter`**（由 `StarterArchitectureRulesTest` 守护）；所需用户上下文、配置查询、文件管理通过 kernel 接口注入。
+2. **最终可运行的业务系统应用工程（如 `flexboot4-bootstrap` 或外部新建 App 工程）**：**必须显式引入 `flexboot4-admin-starter`**（获得 RBAC、JWT、Flyway 多模块聚合、文件存储实现、操作日志），再按需引入所需业务 Starter。
 
 ## 外部业务项目使用方式
 
@@ -131,4 +136,8 @@ security:
 - **动态分表组合**：注册 `DynamicTableNameResolver` Bean，自动与框架操作日志季度分表组成责任链，互不覆盖。
 - **Service 缓存按需开启**：业务 Service 默认继承 `BaseServiceImpl`（无强行缓存，安全适用事务/高频写表）；读多写少表可显式继承 `CacheableBaseServiceImpl` 并声明 `@CacheConfig(cacheNames = "...")`。
 - **自定义权限码前缀**：业务 Controller 继承 `BaseCrudController` 后可覆写 `permissionPrefix()` 与 `maxListSize()`。
-- **Flyway 迁移隔离**：框架迁移位于 `classpath:db/flexboot4-migration/<module>/postgresql`（版本号 `V1000`–`V4010`），业务 SQL 直接放 `classpath:db/migration`（如 `V1__biz_init.sql`）即可自动合并执行。
+- **Flyway 迁移隔离**：框架内置迁移位于 `classpath:db/flexboot4-migration/<module>/postgresql`（版本号 `V1000`–`V4010`），外部业务应用 SQL 放 `classpath:db/migration` 即可自动合并执行。若业务 SQL 依赖 `sys_menu`、`sys_user` 等 Admin 基础表，**版本号应高于框架段（建议 `V10000__biz_init.sql` 起步）**；若上线后还会增量追加低版本段内置 Starter，请配置 `spring.flyway.out-of-order: true`（Docker profile 已默认开启）。
+- **对象存储双桶策略（MinIO）**：
+  - 私有桶（必选，`minio.bucket`）：生产/Docker 环境推荐开启 `flexboot4.file-storage.access-mode: proxy`（方案 A），对外统一返回短期 HMAC 签名接口 `/api/admin/file/access/{token}/preview.{ext}`，由后端从内网 MinIO 流式转发，无需对外暴露 MinIO `9000` 端口。
+  - 公开桶（可选，`minio.public-bucket`）：留空即为纯私有桶；启用 CMS 静态发布等需永久公开 URL 场景时，可配置 `minio.public-bucket`、`minio.public-endpoint` 与 `minio.public-biz-types`（默认 `sys_user_avatar,cms`），对公开桶内联访问返回永久可缓存 URL（`expireAt=null`）。其中 Docker 部署推荐搭配前端 Nginx 只读反代设为 `/public-files`，本地直连开发默认设为 `${minio.endpoint}/${minio.public-bucket}`（`MinioFileStorage` 亦内置兜底，当 `public-endpoint` 与 `endpoint` 相同时自动补全 `/<public-bucket>`，防止出现 MinIO `InvalidBucketName`）。
+- **Docker Compose 联动部署**：见工作区根目录 `DEPLOY.md` 与 `docker-compose.yml`（通过 `FLEXBOOT4_MODULES` 同时驱动后端 Starter/Flyway 与前端业务包按需打包，支持可选 `kkfileview` 文档预览 profile）。

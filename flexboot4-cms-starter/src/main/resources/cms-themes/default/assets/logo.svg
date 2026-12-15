@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" fill="none">
+  <defs>
+    <linearGradient id="logoGrad" x1="2" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="4" width="36" height="36" rx="10" fill="url(#logoGrad)"/>
+  <path d="M12 13h16v4.6H17.2v3.8h9.2v4.5h-9.2v7.1H12V13z" fill="#ffffff"/>
+  <circle cx="30" cy="29.5" r="3.2" fill="#bfdbfe"/>
+  <text x="48" y="21" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif" font-size="16" font-weight="700" fill="currentColor">FlexBoot4</text>
+  <text x="48" y="34" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif" font-size="10" font-weight="500" fill="#64748b">CMS PORTAL</text>
+</svg>

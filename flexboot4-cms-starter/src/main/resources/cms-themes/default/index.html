@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main">
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge" th:text="${site.siteSubtitle != null ? site.siteSubtitle : '静态网站内容门户'}">静态网站内容门户</div>
+        <h1 class="hero-title" th:text="${site.heroTitle != null and !#strings.isEmpty(site.heroTitle) ? site.heroTitle : site.siteName}">FlexBoot4 数字化门户</h1>
+        <p class="hero-subtitle" th:text="${site.heroSubtitle != null and !#strings.isEmpty(site.heroSubtitle) ? site.heroSubtitle : site.seoDescription}">内容驱动一键静态发布</p>
+        <div class="hero-actions">
+          <a class="btn-primary"
+             th:if="${site.heroCtaText != null and !#strings.isEmpty(site.heroCtaText)}"
+             th:href="${cms.url(basePath, site.heroCtaUrl != null and !#strings.isEmpty(site.heroCtaUrl) ? site.heroCtaUrl : 'category/news/index.html')}"
+             th:text="${site.heroCtaText}">探索内容</a>
+          <a class="btn-secondary" th:href="${basePath + 'search/index.html'}">站内检索</a>
+        </div>
+      </div>
+
+      <div class="hero-stats-card">
+        <div class="hero-stats-title">站点内容概览</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-value" th:text="${siteStats.articleCount}">0</div>
+            <div class="stat-label">已发布文章</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" th:text="${siteStats.categoryCount}">0</div>
+            <div class="stat-label">启用栏目</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" th:text="${siteStats.tagCount}">0</div>
+            <div class="stat-label">内容标签</div>
+          </div>
+        </div>
+        <div class="hero-publish-meta">
+          <span>离线静态交付</span>
+          <span th:text="'更新于 ' + ${siteStats.publishedAt}">2026-12-15</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" th:if="${featuredArticles != null and !featuredArticles.isEmpty()}">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">置顶与精选推荐</h2>
+        <a class="section-more" th:href="${basePath + 'search/index.html'}">查看全部内容 →</a>
+      </div>
+      <div class="card-grid">
+        <th:block th:each="art : ${featuredArticles}">
+          <article th:replace="~{fragments/layout :: articleCard(${art})}"></article>
+        </th:block>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">最新发布</h2>
+        <a class="section-more" th:href="${basePath + 'tags/index.html'}">按标签浏览 →</a>
+      </div>
+      <div class="card-grid" th:if="${latestArticles != null and !latestArticles.isEmpty()}">
+        <th:block th:each="art : ${latestArticles}">
+          <article th:replace="~{fragments/layout :: articleCard(${art})}"></article>
+        </th:block>
+      </div>
+      <div class="empty-state" th:if="${latestArticles == null or latestArticles.isEmpty()}">
+        暂无已发布文章，请在后台审核或发布文章后重新生成站点。
+      </div>
+    </div>
+  </section>
+
+  <section class="section" th:if="${categorySections != null and !categorySections.isEmpty()}">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">栏目聚合专栏</h2>
+      </div>
+      <div class="category-columns-grid">
+        <div class="panel" th:each="sec : ${categorySections}">
+          <div class="section-header" style="margin-bottom: 10px;">
+            <h3 style="margin: 0; font-size: 17px;" th:text="${sec.category.categoryName}">栏目名</h3>
+            <a class="section-more" th:href="${cms.url(basePath, sec.category.relativePath)}">进入栏目 →</a>
+          </div>
+          <ul class="compact-list">
+            <li class="compact-list-item" th:each="art : ${sec.articles}">
+              <a class="compact-list-link" th:href="${cms.url(basePath, art.relativePath)}">
+                <span class="compact-list-title" th:text="${art.title}">文章标题</span>
+                <span class="compact-list-date" th:text="${art.publishTimeText}">2026-12-15</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" th:if="${allTags != null and !allTags.isEmpty()}">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">热门标签</h2>
+        <a class="section-more" th:href="${basePath + 'tags/index.html'}">全部标签 →</a>
+      </div>
+      <div class="tag-cloud">
+        <a class="tag-pill-lg"
+           th:each="tag : ${allTags}"
+           th:href="${cms.url(basePath, tag.relativePath)}">
+          <span class="tag-dot" th:style="'background:' + (${tag.tagColor != null ? tag.tagColor : '#2563eb'})"></span>
+          <span th:text="${tag.tagName}">标签</span>
+          <span class="tag-count" th:text="${tag.publishedCount}">0</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

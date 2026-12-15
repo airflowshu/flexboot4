@@ -34,6 +34,9 @@ public class CmsArticle extends BaseEntity {
     @Schema(title = "文章标题")
     private String title;
 
+    @Schema(title = "静态路径别名")
+    private String slug;
+
     @Schema(title = "栏目ID")
     private String categoryId;
 
@@ -55,11 +58,11 @@ public class CmsArticle extends BaseEntity {
     @Schema(title = "点赞次数")
     private Integer likeCount;
 
-    @Schema(title = "文章状态：DRAFT/PENDING/PUBLISHED/REJECTED")
+    @Schema(title = "文章状态：DRAFT/PENDING/PUBLISHED/REJECTED/OFFLINE")
     @DictEnum("cms_article_status")
     private String status;
 
-    @Schema(title = "文章状态：草稿/待审核/已发布/已驳回", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(title = "文章状态文本", accessMode = Schema.AccessMode.READ_ONLY)
     @Column(ignore = true)
     private String statusStr;
 
@@ -77,8 +80,34 @@ public class CmsArticle extends BaseEntity {
     @Schema(title = "审核意见")
     private String reviewComment;
 
+    @Schema(title = "是否置顶")
+    private Boolean isTop;
+
+    @Schema(title = "是否推荐")
+    private Boolean isRecommend;
+
+    @Schema(title = "文章来源")
+    private String source;
+
+    @Schema(title = "SEO 关键词")
+    private String seoKeywords;
+
+    @Schema(title = "SEO 描述")
+    private String seoDescription;
+
+    @Schema(title = "最近发布静态页面地址")
+    private String staticUrl;
+
     @Schema(title = "排序号")
     private Integer sortOrder;
+
+    @Schema(title = "提交保存的标签ID列表（非持久化字段）", accessMode = Schema.AccessMode.WRITE_ONLY)
+    @Column(ignore = true)
+    private List<String> tagIds;
+
+    @Schema(title = "是否需要同步标签（非持久化字段）", accessMode = Schema.AccessMode.WRITE_ONLY)
+    @Column(ignore = true)
+    private Boolean syncTags;
 
     @Schema(title = "所属栏目", accessMode = Schema.AccessMode.READ_ONLY)
     @RelationOneToOne(selfField = "categoryId", targetField = "id")
@@ -104,4 +133,3 @@ public class CmsArticle extends BaseEntity {
     @Column(ignore = true)
     private List<CmsTag> tags;
 }
-

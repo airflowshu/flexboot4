@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main" id="cmsSearchApp" th:attr="data-base-path=${basePath}">
+  <section class="page-banner">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="${basePath + 'index.html'}">~/home</a>
+        <span>/</span>
+        <span>/search</span>
+      </nav>
+      <h1 class="page-title">// 全站文档检索</h1>
+      <p class="page-desc">本地静态 JSON 索引毫秒级筛选（支持标题、摘要、作者、栏目与标签）。</p>
+
+      <div class="search-bar-box">
+        <input id="cmsSearchKeyword" class="search-input" type="search" placeholder="$ grep keyword ...">
+        <select id="cmsSearchCategory" class="search-select" aria-label="按目录筛选">
+          <option value="">all_channels</option>
+          <option th:each="cat : ${allCategories}" th:value="${cat.categoryCode}" th:text="${cat.categoryName}">栏目</option>
+        </select>
+        <select id="cmsSearchTag" class="search-select" aria-label="按标签筛选">
+          <option value="">all_tags</option>
+          <option th:each="tag : ${allTags}" th:value="${tag.id}" th:text="${tag.tagName}">标签</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p id="cmsSearchCount" style="margin: 0 0 18px; color: var(--text-muted); font-family: var(--font-mono); font-size: 13px;"></p>
+      <div id="cmsSearchResults"></div>
+    </div>
+  </section>
+
+  <script id="cms-search-data" type="application/json" th:utext="${searchIndexJson}">[]</script>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

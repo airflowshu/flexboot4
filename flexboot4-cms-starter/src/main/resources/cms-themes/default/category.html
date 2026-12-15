@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main">
+  <section class="page-banner">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="${basePath + 'index.html'}">首页</a>
+        <span>/</span>
+        <th:block th:if="${currentCategory.parent != null}">
+          <a th:href="${cms.url(basePath, currentCategory.parent.relativePath)}"
+             th:text="${currentCategory.parent.categoryName}">父栏目</a>
+          <span>/</span>
+        </th:block>
+        <span th:text="${currentCategory.categoryName}">当前栏目</span>
+      </nav>
+      <h1 class="page-title" th:text="${currentCategory.categoryName}">栏目名称</h1>
+      <p class="page-desc" th:text="${currentCategory.description}">栏目简介</p>
+
+      <div class="subcat-tabs" th:if="${subCategories != null and !subCategories.isEmpty()}">
+        <a class="subcat-tab"
+           th:classappend="${currentCategory.id == rootCategory.id} ? ' active' : ''"
+           th:href="${cms.url(basePath, rootCategory.relativePath)}">
+          全部 (<span th:text="${rootCategory.articleCount}">0</span>)
+        </a>
+        <a class="subcat-tab"
+           th:each="sub : ${subCategories}"
+           th:classappend="${currentCategory.id == sub.id} ? ' active' : ''"
+           th:href="${cms.url(basePath, sub.relativePath)}">
+          <span th:text="${sub.categoryName}">子栏目</span>
+          (<span th:text="${sub.articleCount}">0</span>)
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="card-grid" th:if="${articles != null and !articles.isEmpty()}">
+        <th:block th:each="art : ${articles}">
+          <article th:replace="~{fragments/layout :: articleCard(${art})}"></article>
+        </th:block>
+      </div>
+      <div class="empty-state" th:if="${articles == null or articles.isEmpty()}">
+        该栏目下暂无已发布文章。
+      </div>
+
+      <nav class="pagination" th:if="${pagination != null and pagination.totalPages > 1}" aria-label="分页导航">
+        <a class="page-btn" th:if="${pagination.hasPrev}" th:href="${cms.url(basePath, pagination.prevRelPath)}">上一页</a>
+        <a class="page-btn"
+           th:each="p : ${pagination.pages}"
+           th:classappend="${p.current} ? ' active' : ''"
+           th:href="${cms.url(basePath, p.relPath)}"
+           th:text="${p.number}">1</a>
+        <a class="page-btn" th:if="${pagination.hasNext}" th:href="${cms.url(basePath, pagination.nextRelPath)}">下一页</a>
+      </nav>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

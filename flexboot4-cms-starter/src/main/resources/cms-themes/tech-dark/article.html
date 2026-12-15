@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main">
+  <div class="container">
+    <div class="article-layout">
+      <div class="article-main-card">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a th:href="${basePath + 'index.html'}">~/home</a>
+          <th:block th:if="${article.category != null}">
+            <span>/</span>
+            <th:block th:if="${article.category.parent != null}">
+              <a th:href="${cms.url(basePath, article.category.parent.relativePath)}"
+                 th:text="${article.category.parent.categoryName}">父栏目</a>
+              <span>/</span>
+            </th:block>
+            <a th:href="${cms.url(basePath, article.category.relativePath)}"
+               th:text="${article.category.categoryName}">栏目</a>
+          </th:block>
+        </nav>
+
+        <h1 class="page-title" th:text="${article.title}">文档标题</h1>
+
+        <div class="article-meta-bar">
+          <span th:if="${article.author != null and !#strings.isEmpty(article.author)}" th:text="'author=' + ${article.author}">author</span>
+          <span th:if="${article.source != null and !#strings.isEmpty(article.source)}" th:text="'source=' + ${article.source}">source</span>
+          <span th:text="'published=' + ${article.publishDateTimeText}">2026-12-15</span>
+          <span th:text="'views=' + ${article.viewCount}">0</span>
+          <span th:text="${article.readingMinutes} + ' min read'">3 min</span>
+        </div>
+
+        <div class="card-tags" th:if="${article.tags != null and !article.tags.isEmpty()}" style="margin-bottom: 16px;">
+          <a class="tag-chip" th:each="tag : ${article.tags}" th:href="${cms.url(basePath, tag.relativePath)}">
+            <span class="tag-dot" th:style="'background:' + (${tag.tagColor != null ? tag.tagColor : '#06b6d4'})"></span>
+            <span th:text="${tag.tagName}">tag</span>
+          </a>
+        </div>
+
+        <div class="article-cover-banner" th:if="${article.coverPath != null and !#strings.contains(article.coverPath, 'default-cover.svg')}">
+          <img th:src="${cms.url(basePath, article.coverPath)}" th:alt="${article.title}">
+        </div>
+
+        <div class="article-summary-box" th:if="${article.summary != null and !#strings.isEmpty(article.summary)}" th:text="${article.summary}">摘要</div>
+
+        <article id="cmsArticleContent" class="prose"
+                 th:attr="data-article-id=${article.id}"
+                 th:utext="${cms.resolveContent(article.content, basePath)}">正文</article>
+
+        <div class="attachments-box" th:if="${article.attachments != null and !article.attachments.isEmpty()}">
+          <h3 class="attachments-title">// 附件资源下载</h3>
+          <div class="attachment-item" th:each="att : ${article.attachments}">
+            <div>
+              <div class="attachment-name" th:text="${att.fileName}">附件</div>
+              <div class="attachment-meta" th:text="${att.fileSizeText}">0 KB</div>
+            </div>
+            <a class="btn-secondary" th:href="${cms.url(basePath, att.relPath)}" th:download="${att.fileName}">download</a>
+          </div>
+        </div>
+
+        <div class="prev-next-grid" th:if="${prevArticle != null or nextArticle != null}">
+          <a class="prev-next-card" th:if="${prevArticle != null}" th:href="${cms.url(basePath, prevArticle.relativePath)}">
+            <div class="prev-next-label">← prev</div>
+            <div class="prev-next-title" th:text="${prevArticle.title}">上一篇</div>
+          </a>
+          <div th:if="${prevArticle == null}"></div>
+          <a class="prev-next-card" th:if="${nextArticle != null}" th:href="${cms.url(basePath, nextArticle.relativePath)}">
+            <div class="prev-next-label">next →</div>
+            <div class="prev-next-title" th:text="${nextArticle.title}">下一篇</div>
+          </a>
+        </div>
+
+        <section class="section" th:if="${relatedArticles != null and !relatedArticles.isEmpty()}" style="padding-top: 28px;">
+          <div class="section-header" style="margin-bottom: 12px;">
+            <h2 class="section-title" style="font-size: 17px;">// 相关文档</h2>
+          </div>
+          <ul class="compact-list">
+            <li class="compact-list-item" th:each="rel : ${relatedArticles}">
+              <a class="compact-list-link" th:href="${cms.url(basePath, rel.relativePath)}">
+                <span class="compact-list-title" th:text="${rel.title}">相关文章</span>
+                <span class="compact-list-date" th:text="${rel.publishTimeText}">日期</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <aside id="cmsTocCard" class="toc-card">
+        <h3 class="toc-title">ON THIS PAGE</h3>
+        <ul id="cmsTocList" class="toc-list"></ul>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

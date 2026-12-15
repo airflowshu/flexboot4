@@ -10,14 +10,18 @@ import com.yunlbd.flexboot4.controller.sys.EntityCrudController;
 import com.yunlbd.flexboot4.dto.SearchDto;
 import com.yunlbd.flexboot4.dto.cms.CmsArticleCreateReq;
 import com.yunlbd.flexboot4.dto.cms.CmsArticleUpdateReq;
+import com.yunlbd.flexboot4.entity.cms.ArticleStatusEnum;
 import com.yunlbd.flexboot4.entity.cms.CmsArticle;
 import com.yunlbd.flexboot4.service.cms.CmsArticleService;
 import com.yunlbd.flexboot4.vo.cms.CmsArticleDetailVO;
 import com.yunlbd.flexboot4.vo.cms.CmsArticleListVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin/cms/article")
@@ -30,10 +34,42 @@ public class CmsArticleController extends EntityCrudController<CmsArticleService
         super(service, CmsArticle.class, CmsArticleListVO.class, CmsArticleDetailVO.class);
     }
 
-
     @Override
     public Class<CmsArticle> getEntityClass() {
         return CmsArticle.class;
+    }
+
+    @Override
+    protected CmsArticle beforeCreate(CmsArticle entity, CmsArticleCreateReq request) {
+        // 禁止新建时绕过审核流直接设为 PUBLISHED
+        entity.setStatus(ArticleStatusEnum.DRAFT.name());
+        entity.setReviewerId(null);
+        entity.setReviewTime(null);
+        entity.setReviewComment(null);
+        entity.setPublishTime(null);
+        if (request.getTagIds() != null) {
+            entity.setTagIds(request.getTagIds());
+            entity.setSyncTags(Boolean.TRUE);
+        }
+        return entity;
+    }
+
+    @Override
+    protected void beforeUpdate(CmsArticle entity, String id, CmsArticleUpdateReq request) {
+        // 读取持久化原始状态，禁止通过普通编辑接口绕过审核/发布流程直改状态
+        CmsArticle current = service.getById(id);
+        if (current != null) {
+            entity.setStatus(current.getStatus());
+            entity.setReviewerId(current.getReviewerId());
+            entity.setReviewTime(current.getReviewTime());
+            entity.setReviewComment(current.getReviewComment());
+            entity.setPublishTime(current.getPublishTime());
+            entity.setStaticUrl(current.getStaticUrl());
+        }
+        if (request.getTagIds() != null) {
+            entity.setTagIds(request.getTagIds());
+            entity.setSyncTags(Boolean.TRUE);
+        }
     }
 
     @Override
@@ -48,7 +84,7 @@ public class CmsArticleController extends EntityCrudController<CmsArticleService
         return ApiResult.success(voPage);
     }
 
-    @Operation(summary = "提交文章审核", description = "将草稿或被驳回的文章提交审核")
+    @Operation(summary = "提交文章审核", description = "将草稿、被驳回或已下线的文章提交审核")
     @OperLog(title = "提交文章审核", businessType = BusinessType.UPDATE)
     @RequirePermission("cms:article:submit")
     @PostMapping("/{id}/submit")
@@ -56,7 +92,7 @@ public class CmsArticleController extends EntityCrudController<CmsArticleService
         return ApiResult.success(service.submitForReview(id));
     }
 
-    @Operation(summary = "审核通过", description = "管理员审核通过文章")
+    @Operation(summary = "审核通过", description = "管理员审核通过并发布文章")
     @OperLog(title = "审核通过文章", businessType = BusinessType.UPDATE)
     @RequirePermission("cms:article:review")
     @PostMapping("/{id}/approve")
@@ -78,6 +114,22 @@ public class CmsArticleController extends EntityCrudController<CmsArticleService
         return ApiResult.success(service.rejectArticle(id, comment));
     }
 
+    @Operation(summary = "直接发布文章", description = "管理员直接发布文章并按需重建静态站点")
+    @OperLog(title = "发布文章", businessType = BusinessType.UPDATE)
+    @RequirePermission("cms:article:publish")
+    @PostMapping("/{id}/publish")
+    public ApiResult<Boolean> publishArticle(@PathVariable String id) {
+        return ApiResult.success(service.publishArticle(id));
+    }
+
+    @Operation(summary = "下线文章", description = "将已发布文章下线撤回并按需重建静态站点")
+    @OperLog(title = "下线文章", businessType = BusinessType.UPDATE)
+    @RequirePermission("cms:article:publish")
+    @PostMapping("/{id}/offline")
+    public ApiResult<Boolean> offlineArticle(@PathVariable String id) {
+        return ApiResult.success(service.offlineArticle(id));
+    }
+
     @Operation(summary = "增加浏览量", description = "文章浏览量+1")
     @OperLog(title = "增加文章浏览量", businessType = BusinessType.UPDATE, isSaveResponseData = false)
     @RequirePermission("cms:article:list")
@@ -86,14 +138,13 @@ public class CmsArticleController extends EntityCrudController<CmsArticleService
         return ApiResult.success(service.incrementViewCount(id));
     }
 
-    @Operation(summary = "生成文章预览页", description = "按模板生成静态 HTML 预览页，返回可直接打开的 URL")
+    @Operation(summary = "生成文章预览页", description = "按站点主题模板生成静态 HTML 预览页，返回可直接打开的同源 URL")
     @OperLog(title = "生成文章预览页", businessType = BusinessType.OTHER, isSaveResponseData = false)
     @RequirePermission("cms:article:preview")
     @PostMapping("/{id}/preview")
     public ApiResult<PreviewPageResponse> previewArticle(@PathVariable String id) {
         String relativeUrl = service.renderPreviewPage(id);
-        String previewUrl = ServletUriComponentsBuilder.fromCurrentContextPath().path(relativeUrl).toUriString();
-        return ApiResult.success(new PreviewPageResponse(relativeUrl, previewUrl));
+        return ApiResult.success(new PreviewPageResponse(relativeUrl, relativeUrl));
     }
 
     public record ReviewRequest(String reviewComment) {}

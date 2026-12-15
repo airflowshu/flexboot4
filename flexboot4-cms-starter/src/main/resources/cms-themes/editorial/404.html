@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main">
+  <section class="section" style="padding-top: 64px;">
+    <div class="container">
+      <div class="empty-state" style="padding: 68px 24px;">
+        <h1 style="margin: 0 0 10px; font-family: var(--font-serif); font-size: 48px; color: var(--brand);">404</h1>
+        <p style="margin: 0 0 24px; font-size: 16px;">抱歉，您查阅的页面已归档或不存在。</p>
+        <a class="btn-primary" th:href="${basePath + 'index.html'}">返回期刊首页</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

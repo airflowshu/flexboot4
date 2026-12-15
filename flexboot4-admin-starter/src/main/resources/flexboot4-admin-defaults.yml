@@ -28,6 +28,7 @@ flexboot4:
     default-ttl-millis: ${FLEXBOOT4_LOCK_DEFAULT_TTL_MILLIS:60000}
   file-storage:
     type: ${FLEXBOOT4_FILE_STORAGE_TYPE:local}
+    access-mode: ${FLEXBOOT4_FILE_STORAGE_ACCESS_MODE:direct}
     access-token-secret: ${FLEXBOOT4_FILE_ACCESS_TOKEN_SECRET:${jwt.secret:thisIsASecretKeyThatIsLongEnoughForHmacSha256SecurityRequirement}}
     access-url-path: ${FLEXBOOT4_FILE_ACCESS_URL_PATH:/api/admin/file/access}
     local:

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription}, ${pageKeywords})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="site-main">
+  <section class="frontpage-section">
+    <div class="container">
+      <div class="issue-bar">
+        <span class="issue-tag" th:text="${site.heroTitle != null and !#strings.isEmpty(site.heroTitle) ? site.heroTitle : site.siteName}">THE PORTAL DISPATCH</span>
+        <span class="issue-motto" th:text="${site.heroSubtitle != null and !#strings.isEmpty(site.heroSubtitle) ? site.heroSubtitle : site.seoDescription}">内容精选与深度刊录</span>
+        <span class="issue-motto" th:text="${'已刊 ' + siteStats.articleCount + ' 篇 · ' + siteStats.categoryCount + ' 专栏 · ' + siteStats.tagCount + ' 专题'}">统计</span>
+      </div>
+
+      <div class="frontpage-grid">
+        <div class="lead-story" th:if="${featuredArticles != null and !featuredArticles.isEmpty()}" th:with="lead=${featuredArticles[0]}">
+          <a class="lead-cover-wrap" th:href="${cms.url(basePath, lead.relativePath)}">
+            <img th:src="${cms.url(basePath, lead.coverPath)}" th:alt="${lead.title}">
+          </a>
+          <div class="lead-body">
+            <span class="kicker" th:text="${lead.category != null ? '头版特稿 · ' + lead.category.categoryName : '头版特稿'}">头版特稿</span>
+            <h1 class="lead-title">
+              <a th:href="${cms.url(basePath, lead.relativePath)}" th:text="${lead.title}">头版标题</a>
+            </h1>
+            <p class="lead-summary" th:text="${lead.summary}">头版摘要</p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+              <a class="btn-primary" th:href="${cms.url(basePath, lead.relativePath)}">阅读全文 →</a>
+              <span style="font-size:12.5px;color:var(--text-muted);"
+                    th:text="${(lead.author != null ? lead.author : '编辑部') + ' · ' + lead.publishTimeText + ' · ' + lead.readingMinutes + ' 分钟'}">作者</span>
+            </div>
+          </div>
+        </div>
+        <div class="empty-state" th:if="${featuredArticles == null or featuredArticles.isEmpty()}">
+          暂无置顶特稿，请在后台发布文章并一键生成静态期刊。
+        </div>
+
+        <aside class="dispatch-box">
+          <h2 class="dispatch-heading">最新编目快讯</h2>
+          <div class="dispatch-item" th:each="art, iter : ${latestArticles}" th:if="${iter.index < 6}">
+            <div class="dispatch-num" th:text="${'0' + (iter.index + 1)}">01</div>
+            <div>
+              <div class="dispatch-link-title">
+                <a th:href="${cms.url(basePath, art.relativePath)}" th:text="${art.title}">篇目标题</a>
+              </div>
+              <div class="dispatch-meta">
+                <span th:if="${art.category != null}" th:text="${art.category.categoryName + ' · '}">栏目</span>
+                <span th:text="${art.publishTimeText}">日期</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">本期精选篇目</h2>
+        <a class="section-more" th:href="${basePath + 'search/index.html'}">浏览全部归档 →</a>
+      </div>
+      <div class="editorial-grid" th:if="${latestArticles != null and !latestArticles.isEmpty()}">
+        <th:block th:each="art : ${latestArticles}">
+          <article th:replace="~{fragments/layout :: articleCard(${art})}"></article>
+        </th:block>
+      </div>
+      <div class="empty-state" th:if="${latestArticles == null or latestArticles.isEmpty()}">
+        暂无已发布文章。
+      </div>
+    </div>
+  </section>
+
+  <section class="section" th:if="${categorySections != null and !categorySections.isEmpty()}">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">分栏目录索引</h2>
+        <a class="section-more" th:href="${basePath + 'tags/index.html'}">全部专题标签 →</a>
+      </div>
+      <div class="category-columns-grid">
+        <div class="panel" th:each="sec : ${categorySections}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+            <h3 style="margin:0;font-family:var(--font-serif);font-size:18px;" th:text="${sec.category.categoryName}">栏目</h3>
+            <a class="section-more" th:href="${cms.url(basePath, sec.category.relativePath)}">全栏 →</a>
+          </div>
+          <ul class="compact-list">
+            <li class="compact-list-item" th:each="art : ${sec.articles}">
+              <a class="compact-list-link" th:href="${cms.url(basePath, art.relativePath)}">
+                <span class="compact-list-title" th:text="${art.title}">标题</span>
+                <span class="compact-list-date" th:text="${art.publishTimeText}">日期</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
