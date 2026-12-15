@@ -47,6 +47,8 @@ cms:
     output-dir: ${CMS_RENDER_OUTPUT_DIR:/data/flexboot4/cms-pages}
   template:
     root-dir: ${CMS_TEMPLATE_ROOT_DIR:${cms.render.output-dir}/templates/default}
+    themes-dir: ${CMS_TEMPLATE_THEMES_DIR:${cms.render.output-dir}/templates}
+    publish-dir: ${CMS_TEMPLATE_PUBLISH_DIR:${cms.render.output-dir}/site-published}
     asset-base-url: ${CMS_TEMPLATE_ASSET_BASE_URL:}
 
 media:

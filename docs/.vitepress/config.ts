@@ -33,6 +33,7 @@ export default {
         items: [
           { text: '数据库迁移与 Flyway', link: '/database-migration' },
           { text: 'CMS 建站与多主题', link: '/cms-module' },
+          { text: '离线一键部署与运维', link: '/offline-deployment' },
           { text: 'Admin 认证与账号安全', link: '/admin-auth-security' },
           { text: '第三方登录集成', link: '/admin-social-login' },
           { text: '权限设计', link: '/backend_permission_control_design' },
@@ -94,6 +95,7 @@ export default {
         items: [
           { text: '数据库迁移与 Flyway', link: '/database-migration' },
           { text: 'CMS 建站与多主题', link: '/cms-module' },
+          { text: '离线一键部署与运维', link: '/offline-deployment' },
           { text: 'Admin 认证与账号安全', link: '/admin-auth-security' },
           { text: '第三方登录集成', link: '/admin-social-login' },
           { text: '后端权限控制设计', link: '/backend_permission_control_design' },

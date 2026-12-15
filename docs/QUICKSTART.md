@@ -77,6 +77,7 @@ dependencies {
 
 - [开发者指南](guide.md)
 - [CMS 建站与多主题](cms-module.md)
+- [离线一键部署与运维](offline-deployment.md)
 - [Admin 认证与账号安全](admin-auth-security.md)
 - [模块文档索引](modules.md)
 - [Starter 架构](STARTER_ARCHITECTURE.md)

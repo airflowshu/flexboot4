@@ -132,6 +132,12 @@ public class SysFileController extends BaseCrudController<SysFileService, SysFil
 
     @Operation(summary = "访问本地存储文件", description = "使用短期签名令牌访问本地存储文件")
     @RequirePermission(skip = true)
+    @CrossOrigin(
+            originPatterns = "*",
+            allowedHeaders = "*",
+            exposedHeaders = {"Content-Disposition", "Content-Range", "Accept-Ranges", "Content-Length"},
+            methods = {RequestMethod.GET, RequestMethod.HEAD, RequestMethod.OPTIONS}
+    )
     @GetMapping({"/access/{token}", "/access/{token}/{fileName:.+}"})
     public void accessLocalFile(@PathVariable String token, HttpServletRequest request, HttpServletResponse response) {
         FileAccessTokenService.AccessToken accessToken;

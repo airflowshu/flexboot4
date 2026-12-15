@@ -140,4 +140,4 @@ security:
 - **对象存储双桶策略（MinIO）**：
   - 私有桶（必选，`minio.bucket`）：生产/Docker 环境推荐开启 `flexboot4.file-storage.access-mode: proxy`（方案 A），对外统一返回短期 HMAC 签名接口 `/api/admin/file/access/{token}/preview.{ext}`，由后端从内网 MinIO 流式转发，无需对外暴露 MinIO `9000` 端口。
   - 公开桶（可选，`minio.public-bucket`）：留空即为纯私有桶；启用 CMS 静态发布等需永久公开 URL 场景时，可配置 `minio.public-bucket`、`minio.public-endpoint` 与 `minio.public-biz-types`（默认 `sys_user_avatar,cms`），对公开桶内联访问返回永久可缓存 URL（`expireAt=null`）。其中 Docker 部署推荐搭配前端 Nginx 只读反代设为 `/public-files`，本地直连开发默认设为 `${minio.endpoint}/${minio.public-bucket}`（`MinioFileStorage` 亦内置兜底，当 `public-endpoint` 与 `endpoint` 相同时自动补全 `/<public-bucket>`，防止出现 MinIO `InvalidBucketName`）。
-- **Docker Compose 联动部署**：见工作区根目录 `DEPLOY.md` 与 `docker-compose.yml`（通过 `FLEXBOOT4_MODULES` 同时驱动后端 Starter/Flyway 与前端业务包按需打包，支持可选 `kkfileview` 文档预览 profile）。
+- **Docker Compose 与 Linux 离线一键部署**：见 [离线一键部署与运维指南](offline-deployment.md) 及工作区根目录 `DEPLOY.md`、`scripts/offline/`（通过 `FLEXBOOT4_MODULES` 联动裁剪前后端模块，支持最大可用磁盘自动探测、Docker `data-root` 离线安装/迁移、默认纯前端离线 `file-viewer` 预览与可选 `kkfileview` 免重编切换）。

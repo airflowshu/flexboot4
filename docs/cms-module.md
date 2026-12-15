@@ -93,4 +93,4 @@ minio:
 
 > `public-endpoint` 必须指向公开桶根路径（例如 `http://localhost:9000/flexboot4-public` 或 Nginx 只读反代前缀 `/public-files`）。若直接设为 `http://localhost:9000` 而未带桶名，MinIO 会将对象键首段租户 ID 当作桶名导致 `InvalidBucketName`；`MinioFileStorage` 已内置兜底保护，在检测到 `public-endpoint` 与原始 `endpoint` 相等时自动补全 `/<public-bucket>`。
 
-- **Docker Compose 生产部署**：通过前端 Nginx `/public-files/` 仅放行 `GET`/`HEAD` 反代到内网 `http://minio:9000/flexboot4-public/`，配置 `MINIO_PUBLIC_ENDPOINT=/public-files`，无需对外暴露 MinIO `9000` 端口。若业务系统无需公开桶，将 `MINIO_PUBLIC_BUCKET` 留空即可自动回退为纯私有桶 + 后端签名代理模式。
+- **Docker Compose 生产部署**：通过前端 Nginx `/public-files/` 仅放行 `GET`/`HEAD` 反代到内网 `http://minio:9000/flexboot4-public/`，配置 `MINIO_PUBLIC_ENDPOINT=/public-files`，无需对外暴露 MinIO `9000` 端口。若业务系统无需公开桶，将 `MINIO_PUBLIC_BUCKET` 留空即可自动回退为纯私有桶 + 后端签名代理模式。关于容器外宿主机目录直接覆盖 CMS 模板与 Linux 离线一键交付方案，详见 [Linux 离线一键部署与运维指南](offline-deployment.md)。
